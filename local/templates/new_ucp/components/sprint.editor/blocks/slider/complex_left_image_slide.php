@@ -43,7 +43,7 @@ foreach ($containerBlocks as $item) {
 
                             <?php if (!empty($button['icon'])): ?>
                                 <div class="icon">
-                                    <?= $button['icon'] ?>
+                                    <?= ucpStoredIcon($button['icon']) ?>
                                 </div>
                             <?php endif; ?>
 
@@ -96,12 +96,7 @@ foreach ($containerBlocks as $item) {
                             <?= htmlspecialcharsbx($item['title'] ?? '') ?>
                         </span>
 
-                            <iconify-icon
-                                    icon="lucide:chevron-right"
-                                    width="24"
-                                    height="24"
-                                    noobserver=""
-                            ></iconify-icon>
+                            <?= ucpSiteIcon('lucide:chevron-right', '24', '24') ?>
                         </a>
 
                         <?php
@@ -118,34 +113,19 @@ foreach ($containerBlocks as $item) {
     <div class="universities__slider-wrapper">
 
         <div class="universities__slider-img">
-            <?php if (!empty($block['image']['file']['ORIGIN_SRC'])): ?>
-                <img
-                        alt="Image"
-                        title="Факультеты"
-                        src="<?= htmlspecialcharsbx($block['image']['file']['ORIGIN_SRC']) ?>"
-                >
-            <?php endif; ?>
+            <?= ucpResponsiveImage($block['image']['file']['ID'] ?? $block['image']['file'] ?? null,
+                [480, 768, 1280], '(max-width: 768px) 100vw, 650px', 'Факультеты', [], true) ?>
         </div>
 
 
         <div class="universities__slider-action">
 
             <button class="universities__slider-button-prev swiper-button-prev">
-                <iconify-icon
-                        icon="lucide:chevron-left"
-                        width="24"
-                        height="24"
-                        noobserver=""
-                ></iconify-icon>
+                <?= ucpSiteIcon('lucide:chevron-left', '24', '24') ?>
             </button>
 
             <button class="universities__slider-button-next swiper-button-next">
-                <iconify-icon
-                        icon="lucide:chevron-right"
-                        width="24"
-                        height="24"
-                        noobserver=""
-                ></iconify-icon>
+                <?= ucpSiteIcon('lucide:chevron-right', '24', '24') ?>
             </button>
 
         </div>

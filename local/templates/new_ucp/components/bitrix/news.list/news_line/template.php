@@ -10,8 +10,7 @@ $this->setFrameMode(true);
         ?>
         <li id="<?= $this->GetEditAreaId($arItem['ID']); ?>" class="news__recent-item">
             <a href="<?= $arItem['DETAIL_PAGE_URL']; ?>">
-                <img loading="lazy" src="<?= $arItem['PREVIEW_PICTURE']['SRC'] ?>" alt="<?= $arItem["NAME"] ?>"
-                     title="<?= $arItem["NAME"] ?>"/>
+                <?= ucpResponsiveImage($arItem['PREVIEW_PICTURE'], [240, 480], '(max-width: 768px) 35vw, 260px', $arItem['NAME'], [], true) ?>
                 <p><?= $arItem["NAME"] ?></p>
             </a>
         </li>

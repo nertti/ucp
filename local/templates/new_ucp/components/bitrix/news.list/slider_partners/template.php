@@ -22,20 +22,17 @@ $this->setFrameMode(true);
                     ?>
                     <div id="<?= $this->GetEditAreaId($arItem['ID']); ?>" class="swiper-slide">
                         <a href="<?= $arItem['PROPERTIES']['LINK']['VALUE'] ?>">
-                            <img loading="lazy" src="<?= CFile::GetPath($arItem['PROPERTIES']['IMAGE']['VALUE']) ?>"
-                                 alt="<?= $arItem['NAME'] ?>"/>
+                            <?= ucpResponsiveImage($arItem['PROPERTIES']['IMAGE']['VALUE'], [200, 400], '200px', $arItem['NAME'], [], true) ?>
                         </a>
                     </div>
                 <?php endforeach; ?>
             </div>
             <div class="footer__slider-action">
                 <button class="footer__slider-button-prev swiper-button-prev">
-                    <iconify-icon icon="lucide:chevron-left" width="100%" height="100%"
-                                  noobserver></iconify-icon>
+                    <?= ucpSiteIcon('lucide:chevron-left', '100%', '100%') ?>
                 </button>
                 <button class="footer__slider-button-next swiper-button-next">
-                    <iconify-icon icon="lucide:chevron-right" width="100%" height="100%"
-                                  noobserver></iconify-icon>
+                    <?= ucpSiteIcon('lucide:chevron-right', '100%', '100%') ?>
                 </button>
             </div>
         </div>

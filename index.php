@@ -18,6 +18,7 @@ $APPLICATION->SetTitle("Университет гражданской защит
                         "CACHE_TYPE" => "Y",
                         "CACHE_TIME" => "360000",
                         "COMPONENT_TEMPLATE" => "banner_slider",
+                        "TEMPLATE_REVISION" => "2",
                         "IBLOCK_TYPE" => "news",
                         "SORT_BY2" => "SORT",
                         "SORT_ORDER2" => "ASC",
@@ -88,6 +89,7 @@ $APPLICATION->SetTitle("Университет гражданской защит
                                 "CACHE_TYPE" => "Y",
                                 "CACHE_TIME" => "360000",
                                 "COMPONENT_TEMPLATE" => "main_links_left",
+                                "TEMPLATE_REVISION" => "2",
                                 "IBLOCK_TYPE" => "news",
                                 "SORT_BY2" => "SORT",
                                 "SORT_ORDER2" => "ASC",
@@ -152,6 +154,7 @@ $APPLICATION->SetTitle("Университет гражданской защит
                                 "CACHE_TYPE" => "Y",
                                 "CACHE_TIME" => "360000",
                                 "COMPONENT_TEMPLATE" => "main_links_right",
+                                "TEMPLATE_REVISION" => "2",
                                 "IBLOCK_TYPE" => "news",
                                 "SORT_BY2" => "SORT",
                                 "SORT_ORDER2" => "ASC",
@@ -223,6 +226,7 @@ $APPLICATION->SetTitle("Университет гражданской защит
                                             "CACHE_TYPE" => "Y",
                                             "CACHE_TIME" => "360000",
                                             "COMPONENT_TEMPLATE" => "main_links",
+                                            "TEMPLATE_REVISION" => "2",
                                             "IBLOCK_TYPE" => "news",
                                             "SORT_BY2" => "SORT",
                                             "SORT_ORDER2" => "ASC",
@@ -285,8 +289,7 @@ $APPLICATION->SetTitle("Университет гражданской защит
                                     <h2 class="title-two"><a href="/news/">Новости</a></h2>
                                     <a href="/news/" class="button-all">
                                         <span>Все новости</span>
-                                        <iconify-icon icon="lucide:chevron-right" width="24" height="24"
-                                                      noobserver></iconify-icon>
+                                        <?= ucpSiteIcon('lucide:chevron-right', '24', '24') ?>
                                     </a>
                                 </div>
                                 <div class="home__feed-news-content">
@@ -308,6 +311,7 @@ $APPLICATION->SetTitle("Университет гражданской защит
                                                     "CACHE_TYPE" => "Y",
                                                     "CACHE_TIME" => "3600",
                                                     "COMPONENT_TEMPLATE" => "main_news",
+                                                    "TEMPLATE_REVISION" => "2",
                                                     "IBLOCK_TYPE" => "news",
                                                     "SORT_BY2" => "SORT",
                                                     "SORT_ORDER2" => "ASC",
@@ -370,23 +374,20 @@ $APPLICATION->SetTitle("Университет гражданской защит
                                                 <li class="home__feed-news-nav-item _active"
                                                     data-tab="Новости университета">
                                                     <button type="button">
-                                                        <iconify-icon icon="streamline-plump:graduation-cap" width="24"
-                                                                      height="24" noobserver=""></iconify-icon>
+                                                        <?= ucpSiteIcon('streamline-plump:graduation-cap', '24', '24') ?>
                                                         <p>Новости университета</p>
                                                     </button>
                                                 </li>
                                                 <li class="home__feed-news-nav-item" data-tab="Наука и инновации">
                                                     <button type="button">
-                                                        <iconify-icon icon="icon-park-outline:microscope-one" width="24"
-                                                                      height="24" noobserver=""></iconify-icon>
+                                                        <?= ucpSiteIcon('icon-park-outline:microscope-one', '24', '24') ?>
                                                         <p>Наука и инновации</p>
                                                     </button>
                                                 </li>
                                                 <li class="home__feed-news-nav-item"
                                                     data-tab="Безопасность жизнедеятельности">
                                                     <button type="button">
-                                                        <iconify-icon icon="lucide:shield-check" width="24" height="24"
-                                                                      noobserver=""></iconify-icon>
+                                                        <?= ucpSiteIcon('lucide:shield-check', '24', '24') ?>
                                                         <p>Безопасность жизнедеятельности</p>
                                                     </button>
                                                 </li>
@@ -412,6 +413,7 @@ $APPLICATION->SetTitle("Университет гражданской защит
                                                             "CACHE_TYPE" => "Y",
                                                             "CACHE_TIME" => "3600",
                                                             "COMPONENT_TEMPLATE" => "main_news_category",
+                                                            "TEMPLATE_REVISION" => "2",
                                                             "IBLOCK_TYPE" => "news",
                                                             "SORT_BY2" => "SORT",
                                                             "SORT_ORDER2" => "ASC",
@@ -485,6 +487,7 @@ $APPLICATION->SetTitle("Университет гражданской защит
                                                             "CACHE_TYPE" => "Y",
                                                             "CACHE_TIME" => "3600",
                                                             "COMPONENT_TEMPLATE" => "main_news_category",
+                                                            "TEMPLATE_REVISION" => "2",
                                                             "IBLOCK_TYPE" => "news",
                                                             "SORT_BY2" => "SORT",
                                                             "SORT_ORDER2" => "ASC",
@@ -558,6 +561,7 @@ $APPLICATION->SetTitle("Университет гражданской защит
                                                             "CACHE_TYPE" => "Y",
                                                             "CACHE_TIME" => "3600",
                                                             "COMPONENT_TEMPLATE" => "main_news_category",
+                                                            "TEMPLATE_REVISION" => "2",
                                                             "IBLOCK_TYPE" => "news",
                                                             "SORT_BY2" => "SORT",
                                                             "SORT_ORDER2" => "ASC",
@@ -627,6 +631,7 @@ $APPLICATION->SetTitle("Университет гражданской защит
                                             "CACHE_TYPE" => "A",
                                             "CACHE_TIME" => "3600",
                                             "COMPONENT_TEMPLATE" => "main_events",
+                                            "TEMPLATE_REVISION" => "2",
                                             "IBLOCK_TYPE" => "news",
                                             "SORT_BY2" => "SORT",
                                             "SORT_ORDER2" => "ASC",
@@ -774,6 +779,7 @@ $APPLICATION->SetTitle("Университет гражданской защит
                                         "CACHE_TYPE" => "Y",
                                         "CACHE_TIME" => "360000",
                                         "COMPONENT_TEMPLATE" => "universes",
+                                        "TEMPLATE_REVISION" => "2",
                                         "IBLOCK_TYPE" => "news",
                                         "SORT_BY2" => "SORT",
                                         "SORT_ORDER2" => "ASC",
@@ -844,14 +850,15 @@ $APPLICATION->SetTitle("Университет гражданской защит
 	"main_services", 
 	[
 		"IBLOCK_ID" => "79",
-		"NEWS_COUNT" => "1000",
+		"NEWS_COUNT" => "12",
 		"SORT_BY1" => "SORT",
 		"SORT_ORDER1" => "ASC",
 		"CACHE_TYPE" => "A",
 		"CACHE_TIME" => "3600",
 		"COMPONENT_TEMPLATE" => "main_services",
+		"TEMPLATE_REVISION" => "2",
 		"IBLOCK_TYPE" => "services",
-		"SORT_BY2" => "SORT",
+		"SORT_BY2" => "ID",
 		"SORT_ORDER2" => "ASC",
 		"FILTER_NAME" => "mainServicesFilter",
 		"FIELD_CODE" => [
@@ -859,9 +866,8 @@ $APPLICATION->SetTitle("Университет гражданской защит
 			1 => "",
 		],
 		"PROPERTY_CODE" => [
-			0 => "",
-			1 => "TEXT",
-			2 => "",
+			"TEXT",
+			"TAG",
 		],
 		"CHECK_DATES" => "Y",
 		"DETAIL_URL" => "",
@@ -888,7 +894,7 @@ $APPLICATION->SetTitle("Университет гражданской защит
 		"STRICT_SECTION_CHECK" => "N",
 		"PAGER_TEMPLATE" => ".default",
 		"DISPLAY_TOP_PAGER" => "N",
-		"DISPLAY_BOTTOM_PAGER" => "Y",
+		"DISPLAY_BOTTOM_PAGER" => "N",
 		"PAGER_TITLE" => "Новости",
 		"PAGER_SHOW_ALWAYS" => "N",
 		"PAGER_DESC_NUMBERING" => "N",
@@ -926,6 +932,7 @@ $APPLICATION->SetTitle("Университет гражданской защит
                                         "CACHE_TYPE" => "A",
                                         "CACHE_TIME" => "3600",
                                         "COMPONENT_TEMPLATE" => "projects",
+                                        "TEMPLATE_REVISION" => "2",
                                         "IBLOCK_TYPE" => "projects",
                                         "SORT_BY2" => "SORT",
                                         "SORT_ORDER2" => "ASC",
@@ -980,8 +987,7 @@ $APPLICATION->SetTitle("Университет гражданской защит
                         <div class="news__recent-content">
                             <a href="/news/?is-project=126" class="button-all">
                                 <span>Все проекты</span>
-                                <iconify-icon icon="lucide:chevron-right" width="24" height="24"
-                                              noobserver></iconify-icon>
+                                <?= ucpSiteIcon('lucide:chevron-right', '24', '24') ?>
                             </a>
                             <ul class="news__recent">
                                 <?php
@@ -1002,6 +1008,7 @@ $APPLICATION->SetTitle("Университет гражданской защит
                                                 "CACHE_TYPE" => "Y",
                                                 "CACHE_TIME" => "3600",
                                                 "COMPONENT_TEMPLATE" => "news_line",
+                                                "TEMPLATE_REVISION" => "2",
                                                 "IBLOCK_TYPE" => "news",
                                                 "SORT_BY2" => "SORT",
                                                 "SORT_ORDER2" => "ASC",

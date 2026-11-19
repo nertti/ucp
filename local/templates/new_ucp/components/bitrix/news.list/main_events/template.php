@@ -23,7 +23,7 @@ $this->setFrameMode(true);
         </h3>
         <a href="/events/" class="button-all">
             <span>Все события</span>
-            <iconify-icon icon="lucide:chevron-right" width="24" height="24" noobserver=""></iconify-icon>
+            <?= ucpSiteIcon('lucide:chevron-right', '24', '24') ?>
         </a>
     </div>
     

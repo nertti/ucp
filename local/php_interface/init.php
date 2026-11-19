@@ -1,4 +1,6 @@
 <?php
+require_once dirname(__DIR__) . '/templates/new_ucp/inc/icons.php';
+require_once dirname(__DIR__) . '/templates/new_ucp/inc/media.php';
 // ПОДКЛЮЧАЕМ ФУНКЦИИ
 if(file_exists($_SERVER['DOCUMENT_ROOT']. "/local/php_interface/include/functions.php"))
     require_once($_SERVER['DOCUMENT_ROOT'] . "/local/php_interface/include/functions.php");

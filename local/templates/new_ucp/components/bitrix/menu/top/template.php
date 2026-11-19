@@ -19,12 +19,7 @@ if (!empty($arResult)): ?>
 
                     <?php if ($hasChildren): ?>
                         <span class="menu__arrow">
-                            <iconify-icon
-                                    icon="lucide:chevron-down"
-                                    width="100%"
-                                    height="100%"
-                                    noobserver
-                            ></iconify-icon>
+                            <?= ucpSiteIcon('lucide:chevron-down', '100%', '100%') ?>
                         </span>
                     <?php endif; ?>
                 </a>

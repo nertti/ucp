@@ -20,6 +20,7 @@
                             "CACHE_TYPE" => "A",
                             "CACHE_TIME" => "3600",
                             "COMPONENT_TEMPLATE" => "slider_partners",
+                            "TEMPLATE_REVISION" => "2",
                             "IBLOCK_TYPE" => "news",
                             "SORT_BY2" => "SORT",
                             "SORT_ORDER2" => "ASC",
@@ -83,6 +84,7 @@
                             "CACHE_TYPE" => "A",
                             "CACHE_TIME" => "3600",
                             "COMPONENT_TEMPLATE" => "social_links_footer",
+                            "TEMPLATE_REVISION" => "2",
                             "IBLOCK_TYPE" => "news",
                             "SORT_BY2" => "SORT",
                             "SORT_ORDER2" => "ASC",
@@ -297,7 +299,7 @@
     </div>
 </footer>
 <button class="up-button" id="upButton">
-    <iconify-icon icon="lucide:chevron-up" width="24" height="24" noobserver></iconify-icon>
+    <?= ucpSiteIcon('lucide:chevron-up', '24', '24') ?>
 </button>
 </div>
 <script>
@@ -362,12 +364,27 @@
         console.warn(' Не удалось определить версию Fancybox или библиотека не загружена');
     }
 
-    // Инициализация после полной загрузки страницы + отложенных скриптов
+    function loadGalleryAssets() {
+        if (!document.querySelector("[data-fancybox='gallery']")) {
+            return;
+        }
+
+        const stylesheet = document.createElement('link');
+        stylesheet.rel = 'stylesheet';
+        stylesheet.href = '<?= SITE_TEMPLATE_PATH ?>/dist/css/fancybox.min.css';
+        document.head.appendChild(stylesheet);
+
+        const script = document.createElement('script');
+        script.src = '<?= SITE_TEMPLATE_PATH ?>/dist/js/fancybox.min.js';
+        script.async = true;
+        script.addEventListener('load', initFancybox, { once: true });
+        document.head.appendChild(script);
+    }
+
     if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initFancybox);
+        document.addEventListener('DOMContentLoaded', loadGalleryAssets, { once: true });
     } else {
-        // Если DOM уже готов, ждём немного для загрузки скрипта с defer
-        setTimeout(initFancybox, 100);
+        loadGalleryAssets();
     }
 </script>
 <?php $APPLICATION->IncludeFile(
@@ -432,9 +449,9 @@
 
     menuInit();
 </script>
-<script src="/local/templates/new_ucp/dist/js/bvi.min.js"></script>
+<script defer src="<?= SITE_TEMPLATE_PATH ?>/dist/js/bvi.min.js"></script>
 <script>
-    new isvek.Bvi();
+    document.addEventListener('DOMContentLoaded', () => new isvek.Bvi(), { once: true });
 </script>
 </body>
 </html>

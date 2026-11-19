@@ -5496,7 +5496,7 @@ function initPreviewSlider(element, config) {
 				const videoStates = /* @__PURE__ */ new Map();
 				const videos = slider.el.querySelectorAll("video");
 				const startVideoWithUserInteraction = (video) => {
-					if (!video) return;
+					if (!video || video.hasAttribute("data-hero-video")) return;
 					if (isVideoPlaying) return;
 					video.muted = true;
 					video.play().then(() => {
@@ -5516,7 +5516,7 @@ function initPreviewSlider(element, config) {
 				};
 				videos.forEach((video) => {
 					const slide = video.closest(".swiper-slide");
-					const muteButton = slide ? slide.querySelector(".preview-slider-video-mute") : null;
+					const muteButton = slide ? slide.querySelector(".preview-slider-video-mute:not([data-hero-sound])") : null;
 					let icon = null;
 					if (muteButton) icon = muteButton.querySelector("iconify-icon");
 					video.muted = true;
@@ -5655,9 +5655,8 @@ function initPreviewSlider(element, config) {
 	if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initSlider);
 	else initSlider();
 }
-window.addEventListener("load", function(e) {
-	initSliders();
-});
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initSliders, { once: true });
+else initSliders();
 //#endregion
 //#region src/components/layout/dynamic/dynamic.js
 
@@ -5832,10 +5831,6 @@ var DynamicAdapt = class {
 	}
 };
 
-if (document.querySelector("[data-fls-dynamic]")) {
-	window.addEventListener("load", () => (window.flsDynamic = new DynamicAdapt()));
-}
-
 const initDynamicAdapt = () => {
 	if (document.querySelector("[data-fls-dynamic]")) {
 		window.flsDynamic = new DynamicAdapt();
@@ -5847,8 +5842,6 @@ if (document.readyState === "loading") {
 	initDynamicAdapt();
 }
 
-
-if (document.querySelector("[data-fls-dynamic]")) window.addEventListener("load", () => window.flsDynamic = new DynamicAdapt());
 //#endregion
 //#region src/components/templates/main/main.js
 var Popup = class {

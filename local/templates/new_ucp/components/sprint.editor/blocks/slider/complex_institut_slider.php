@@ -21,21 +21,20 @@
 
             <a href="<?= $block['button_link']['url'] ?>" class="button-detail">
                 <span><?= $block['button_link']['title'] ?></span>
-                <iconify-icon icon="lucide:chevron-right" width="24" height="24" noobserver></iconify-icon>
+                <?= ucpSiteIcon('lucide:chevron-right', '24', '24') ?>
             </a>
         </div>
     </div>
     <div class="universities__slider-wrapper">
         <a href="#" class="universities__slider-img">
-            <img src="<?= $block['image']['file']['SRC'] ?>" alt="<?= $block['image']['htag']['value'] ?>"
-                 title="<?= $block['image']['htag']['value'] ?>" loading="lazy"/>
+            <?= ucpResponsiveImage($block['image']['file'], [480, 768, 1280], '(max-width: 768px) 100vw, 650px', $block['image']['htag']['value'] ?? '', [], true) ?>
         </a>
         <div class="universities__slider-action">
             <button class="universities__slider-button-prev swiper-button-prev">
-                <iconify-icon icon="lucide:chevron-left" width="24" height="24" noobserver></iconify-icon>
+                <?= ucpSiteIcon('lucide:chevron-left', '24', '24') ?>
             </button>
             <button class="universities__slider-button-next swiper-button-next">
-                <iconify-icon icon="lucide:chevron-right" width="24" height="24" noobserver></iconify-icon>
+                <?= ucpSiteIcon('lucide:chevron-right', '24', '24') ?>
             </button>
         </div>
         <div class="universities__slider-slider-pagination"></div>

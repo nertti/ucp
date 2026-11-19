@@ -657,7 +657,7 @@ body::after {
   line-height: 22px;
   transition: all .3s ease
 }
-.button-all iconify-icon {
+.button-all :is(iconify-icon,.site-icon) {
   flex-shrink: 0;
   transition: all .3s ease
 }
@@ -683,7 +683,7 @@ body::after {
   line-height: 22px;
   transition: all .3s ease
 }
-.button-detail iconify-icon {
+.button-detail :is(iconify-icon,.site-icon) {
   flex-shrink: 0;
   transition: all .3s ease
 }
@@ -707,7 +707,7 @@ body::after {
   flex-shrink: 0;
   transition: color .3s ease
 }
-.button-sort .icon iconify-icon {
+.button-sort .icon :is(iconify-icon,.site-icon) {
   transition: color .3s ease
 }
 .button-sort span {
@@ -734,7 +734,7 @@ body::after {
   flex-shrink: 0;
   transition: color .3s ease
 }
-.button-filter .icon iconify-icon {
+.button-filter .icon :is(iconify-icon,.site-icon) {
   transition: color .3s ease
 }
 .button-filter span {
@@ -785,7 +785,7 @@ body::after {
   font-weight: 500;
   line-height: 22px
 }
-.button-blue iconify-icon {
+.button-blue :is(iconify-icon,.site-icon) {
   flex-shrink: 0;
   transition: all .3s ease
 }
@@ -811,7 +811,7 @@ body::after {
   font-weight: 500;
   line-height: 22px
 }
-.button-white iconify-icon {
+.button-white :is(iconify-icon,.site-icon) {
   flex-shrink: 0;
   transition: all .3s ease
 }
@@ -838,7 +838,7 @@ body::after {
   line-height: 22px;
   text-transform: uppercase
 }
-.button-rss iconify-icon {
+.button-rss :is(iconify-icon,.site-icon) {
   flex-shrink: 0
 }
 .button-wrapper {
@@ -872,7 +872,7 @@ body::after {
   opacity: 1;
   visibility: visible
 }
-.up-button iconify-icon {
+.up-button :is(iconify-icon,.site-icon) {
   transition: all .3s ease
 }
 @-webkit-keyframes pulse {
@@ -922,7 +922,7 @@ body::after {
   line-height: 18px;
   transition: color .3s ease
 }
-.tabs__item button iconify-icon {
+.tabs__item button :is(iconify-icon,.site-icon) {
   flex-shrink: 0;
   transition: color .3s ease
 }
@@ -947,7 +947,7 @@ body::after {
   background-color: hsla(0,0%,100%,.15);
   transition: all .3s ease
 }
-.socials__item a iconify-icon {
+.socials__item a :is(iconify-icon,.site-icon) {
   transition: color .3s ease
 }
 .date {
@@ -956,7 +956,7 @@ body::after {
   gap: 6px;
   color: #535658
 }
-.date iconify-icon {
+.date :is(iconify-icon,.site-icon) {
   flex-shrink: 0
 }
 .date span {
@@ -1067,7 +1067,7 @@ body::after {
   color: #0d2660;
   transition: all .3s ease
 }
-.pagination__arrow iconify-icon {
+.pagination__arrow :is(iconify-icon,.site-icon) {
   transition: all .3s ease
 }
 .pagination__page {
@@ -1266,7 +1266,7 @@ body::after {
   color: #1d2023;
   border-radius: 50px
 }
-.documents__item a button iconify-icon {
+.documents__item a button :is(iconify-icon,.site-icon) {
   transition: color .3s ease
 }
 .page {
@@ -1996,8 +1996,8 @@ body::after {
 .page__image-slider-prev .swiper-navigation-icon {
   display: none
 }
-.page__image-slider-next iconify-icon,
-.page__image-slider-prev iconify-icon {
+.page__image-slider-next :is(iconify-icon,.site-icon),
+.page__image-slider-prev :is(iconify-icon,.site-icon) {
   transition: all .3s ease
 }
 .page__image-slider-prev {
@@ -2241,7 +2241,7 @@ body::after {
   display: flex;
   justify-content: end
 }
-.preview-slider-video-mute iconify-icon {
+.preview-slider-video-mute :is(iconify-icon,.site-icon) {
   transition: color .3s ease
 }
 .preview-slider-img-two {
@@ -2549,7 +2549,7 @@ body::after {
   align-items: center;
   justify-content: center
 }
-.header__nav .menu__arrow iconify-icon {
+.header__nav .menu__arrow :is(iconify-icon,.site-icon) {
   color: #fff;
   transition: all .3s ease
 }
@@ -2739,7 +2739,7 @@ body::after {
   background-color: hsla(0,0%,100%,.15);
   transition: all .3s ease
 }
-.header .socials__item a iconify-icon {
+.header .socials__item a :is(iconify-icon,.site-icon) {
   transition: color .3s ease
 }
 .header .icon-menu {
@@ -3173,8 +3173,8 @@ body::after {
 .footer__slider-button-prev .swiper-navigation-icon {
   display: none
 }
-.footer__slider-button-next iconify-icon,
-.footer__slider-button-prev iconify-icon {
+.footer__slider-button-next :is(iconify-icon,.site-icon),
+.footer__slider-button-prev :is(iconify-icon,.site-icon) {
   transition: all .3s ease
 }
 .footer__slider-button-prev {
@@ -3296,7 +3296,7 @@ body::after {
   color: #fff;
   transition: color .3s ease
 }
-.footer__contacts-item a iconify-icon {
+.footer__contacts-item a :is(iconify-icon,.site-icon) {
   transition: color .3s ease
 }
 .footer__contacts-item a span {
@@ -3785,8 +3785,8 @@ body::after {
 .home__feed-news-slider-action-mobile .home__feed-news-slider-button-prev .swiper-navigation-icon {
   display: none
 }
-.home__feed-news-slider-action-mobile .home__feed-news-slider-button-next iconify-icon,
-.home__feed-news-slider-action-mobile .home__feed-news-slider-button-prev iconify-icon {
+.home__feed-news-slider-action-mobile .home__feed-news-slider-button-next :is(iconify-icon,.site-icon),
+.home__feed-news-slider-action-mobile .home__feed-news-slider-button-prev :is(iconify-icon,.site-icon) {
   transition: all .3s ease
 }
 .home__feed-news-slider-action-mobile .home__feed-news-slider-button-prev {
@@ -3816,8 +3816,8 @@ body::after {
 .home__feed-news-slider-button-prev .swiper-navigation-icon {
   display: none
 }
-.home__feed-news-slider-button-next iconify-icon,
-.home__feed-news-slider-button-prev iconify-icon {
+.home__feed-news-slider-button-next :is(iconify-icon,.site-icon),
+.home__feed-news-slider-button-prev :is(iconify-icon,.site-icon) {
   transition: all .3s ease
 }
 .home__feed-news-slider-button-prev {
@@ -3877,7 +3877,7 @@ body::after {
   width: 100%;
   font-family: inherit
 }
-.home__feed-news-nav-item button iconify-icon {
+.home__feed-news-nav-item button :is(iconify-icon,.site-icon) {
   flex-shrink: 0;
   transition: color .3s ease
 }
@@ -4183,8 +4183,8 @@ body::after {
 .news__slider-button-prev .swiper-navigation-icon {
   display: none
 }
-.news__slider-button-next iconify-icon,
-.news__slider-button-prev iconify-icon {
+.news__slider-button-next :is(iconify-icon,.site-icon),
+.news__slider-button-prev :is(iconify-icon,.site-icon) {
   transition: all .3s ease
 }
 .news__slider-button-prev {
@@ -4918,7 +4918,7 @@ body._lock {
   height: 24px;
   flex-shrink: 0
 }
-.universities__slider-list-item a .icon iconify-icon {
+.universities__slider-list-item a .icon :is(iconify-icon,.site-icon) {
   transition: color .3s ease
 }
 .universities__slider-list-item a img {
@@ -4992,8 +4992,8 @@ body._lock {
 .universities__slider-button-prev .swiper-navigation-icon {
   display: none
 }
-.universities__slider-button-next iconify-icon,
-.universities__slider-button-prev iconify-icon {
+.universities__slider-button-next :is(iconify-icon,.site-icon),
+.universities__slider-button-prev :is(iconify-icon,.site-icon) {
   transition: all .3s ease
 }
 .universities__slider-button-prev {
@@ -5142,8 +5142,8 @@ body._lock {
 .universities__branches-slider-button-prev .swiper-navigation-icon {
   display: none
 }
-.universities__branches-slider-button-next iconify-icon,
-.universities__branches-slider-button-prev iconify-icon {
+.universities__branches-slider-button-next :is(iconify-icon,.site-icon),
+.universities__branches-slider-button-prev :is(iconify-icon,.site-icon) {
   transition: all .3s ease
 }
 .universities__branches-slider-button-prev {
@@ -5306,8 +5306,8 @@ body._lock {
   .universities__info .universities__slider-button-prev .swiper-navigation-icon {
     display: none
   }
-  .universities__info .universities__slider-button-next iconify-icon,
-  .universities__info .universities__slider-button-prev iconify-icon {
+  .universities__info .universities__slider-button-next :is(iconify-icon,.site-icon),
+  .universities__info .universities__slider-button-prev :is(iconify-icon,.site-icon) {
     transition: all .3s ease
   }
   .universities__info .universities__slider-button-prev {
@@ -5374,7 +5374,7 @@ body._lock {
     color: #0c338c;
     border: 1px solid #0c338c
   }
-  .universities__info .universities__slider-button-prev:hover iconify-icon {
+  .universities__info .universities__slider-button-prev:hover :is(iconify-icon,.site-icon) {
     -webkit-transform: translateX(-2px);
     transform: translateX(-2px)
   }
@@ -5382,7 +5382,7 @@ body._lock {
     color: #0c338c;
     border: 1px solid #0c338c
   }
-  .universities__info .universities__slider-button-next:hover iconify-icon {
+  .universities__info .universities__slider-button-next:hover :is(iconify-icon,.site-icon) {
     -webkit-transform: translateX(2px);
     transform: translateX(2px)
   }
@@ -6817,28 +6817,28 @@ body._lock {
     text-underline-offset: 25%;
     text-underline-position: from-font
   }
-  .button-all:hover iconify-icon {
+  .button-all:hover :is(iconify-icon,.site-icon) {
     -webkit-transform: translateX(3px);
     transform: translateX(3px)
   }
   .button-detail:hover {
     background-color: #0c338c
   }
-  .button-detail:hover iconify-icon {
+  .button-detail:hover :is(iconify-icon,.site-icon) {
     -webkit-transform: translateX(3px);
     transform: translateX(3px)
   }
   .button-blue._prev:hover {
     background-color: #0c338c
   }
-  .button-blue._prev:hover iconify-icon {
+  .button-blue._prev:hover :is(iconify-icon,.site-icon) {
     -webkit-transform: translateX(-3px);
     transform: translateX(-3px)
   }
   .button-blue:hover {
     background-color: #0c338c
   }
-  .button-blue:hover iconify-icon {
+  .button-blue:hover :is(iconify-icon,.site-icon) {
     -webkit-transform: translateX(3px);
     transform: translateX(3px)
   }
@@ -6846,7 +6846,7 @@ body._lock {
     color: #fff;
     background-color: #0c338c
   }
-  .button-white:hover iconify-icon {
+  .button-white:hover :is(iconify-icon,.site-icon) {
     -webkit-transform: translateX(3px);
     transform: translateX(3px)
   }
@@ -6876,11 +6876,11 @@ body._lock {
   .pagination__arrow:hover {
     color: #0c338c
   }
-  .pagination__arrow._prev:hover iconify-icon {
+  .pagination__arrow._prev:hover :is(iconify-icon,.site-icon) {
     -webkit-transform: translateX(-3px);
     transform: translateX(-3px)
   }
-  .pagination__arrow._next:hover iconify-icon {
+  .pagination__arrow._next:hover :is(iconify-icon,.site-icon) {
     -webkit-transform: translateX(3px);
     transform: translateX(3px)
   }
@@ -6959,7 +6959,7 @@ body._lock {
     color: #0c338c;
     border: 1px solid #0c338c
   }
-  .page__image-slider-prev:hover iconify-icon {
+  .page__image-slider-prev:hover :is(iconify-icon,.site-icon) {
     -webkit-transform: translateX(-2px);
     transform: translateX(-2px)
   }
@@ -6967,7 +6967,7 @@ body._lock {
     color: #0c338c;
     border: 1px solid #0c338c
   }
-  .page__image-slider-next:hover iconify-icon {
+  .page__image-slider-next:hover :is(iconify-icon,.site-icon) {
     -webkit-transform: translateX(2px);
     transform: translateX(2px)
   }
@@ -7007,7 +7007,7 @@ body._lock {
     -webkit-transform: translateY(0);
     transform: translateY(0)
   }
-  .header__nav .menu__item--has-dropdown:hover .menu__arrow iconify-icon {
+  .header__nav .menu__item--has-dropdown:hover .menu__arrow :is(iconify-icon,.site-icon) {
     color: #6fa4ff;
     -webkit-transform: rotate(180deg);
     transform: rotate(180deg)
@@ -7043,14 +7043,14 @@ body._lock {
   .footer__slider-button-prev:hover {
     color: #6fa4ff
   }
-  .footer__slider-button-prev:hover iconify-icon {
+  .footer__slider-button-prev:hover :is(iconify-icon,.site-icon) {
     -webkit-transform: translateX(-2px);
     transform: translateX(-2px)
   }
   .footer__slider-button-next:hover {
     color: #6fa4ff
   }
-  .footer__slider-button-next:hover iconify-icon {
+  .footer__slider-button-next:hover :is(iconify-icon,.site-icon) {
     -webkit-transform: translateX(2px);
     transform: translateX(2px)
   }
@@ -7114,7 +7114,7 @@ body._lock {
     color: #0c338c;
     border: 1px solid #0c338c
   }
-  .home__feed-news-slider-action-mobile .home__feed-news-slider-button-prev:hover iconify-icon {
+  .home__feed-news-slider-action-mobile .home__feed-news-slider-button-prev:hover :is(iconify-icon,.site-icon) {
     -webkit-transform: translateX(-2px);
     transform: translateX(-2px)
   }
@@ -7122,21 +7122,21 @@ body._lock {
     color: #0c338c;
     border: 1px solid #0c338c
   }
-  .home__feed-news-slider-action-mobile .home__feed-news-slider-button-next:hover iconify-icon {
+  .home__feed-news-slider-action-mobile .home__feed-news-slider-button-next:hover :is(iconify-icon,.site-icon) {
     -webkit-transform: translateX(2px);
     transform: translateX(2px)
   }
   .home__feed-news-slider-button-prev:hover {
     color: #6fa4ff
   }
-  .home__feed-news-slider-button-prev:hover iconify-icon {
+  .home__feed-news-slider-button-prev:hover :is(iconify-icon,.site-icon) {
     -webkit-transform: translateX(-2px);
     transform: translateX(-2px)
   }
   .home__feed-news-slider-button-next:hover {
     color: #6fa4ff
   }
-  .home__feed-news-slider-button-next:hover iconify-icon {
+  .home__feed-news-slider-button-next:hover :is(iconify-icon,.site-icon) {
     -webkit-transform: translateX(2px);
     transform: translateX(2px)
   }
@@ -7166,7 +7166,7 @@ body._lock {
     color: #0c338c;
     border: 1px solid #0c338c
   }
-  .news__slider-button-prev:hover iconify-icon {
+  .news__slider-button-prev:hover :is(iconify-icon,.site-icon) {
     -webkit-transform: translateX(-2px);
     transform: translateX(-2px)
   }
@@ -7174,7 +7174,7 @@ body._lock {
     color: #0c338c;
     border: 1px solid #0c338c
   }
-  .news__slider-button-next:hover iconify-icon {
+  .news__slider-button-next:hover :is(iconify-icon,.site-icon) {
     -webkit-transform: translateX(2px);
     transform: translateX(2px)
   }
@@ -7235,7 +7235,7 @@ body._lock {
     color: #0c338c;
     border: 1px solid #0c338c
   }
-  .universities__slider-button-prev:hover iconify-icon {
+  .universities__slider-button-prev:hover :is(iconify-icon,.site-icon) {
     -webkit-transform: translateX(-2px);
     transform: translateX(-2px)
   }
@@ -7243,7 +7243,7 @@ body._lock {
     color: #0c338c;
     border: 1px solid #0c338c
   }
-  .universities__slider-button-next:hover iconify-icon {
+  .universities__slider-button-next:hover :is(iconify-icon,.site-icon) {
     -webkit-transform: translateX(2px);
     transform: translateX(2px)
   }
@@ -7261,7 +7261,7 @@ body._lock {
     color: #0c338c;
     border: 1px solid #0c338c
   }
-  .universities__branches-slider-button-prev:hover iconify-icon {
+  .universities__branches-slider-button-prev:hover :is(iconify-icon,.site-icon) {
     -webkit-transform: translateX(-2px);
     transform: translateX(-2px)
   }
@@ -7269,7 +7269,7 @@ body._lock {
     color: #0c338c;
     border: 1px solid #0c338c
   }
-  .universities__branches-slider-button-next:hover iconify-icon {
+  .universities__branches-slider-button-next:hover :is(iconify-icon,.site-icon) {
     -webkit-transform: translateX(2px);
     transform: translateX(2px)
   }

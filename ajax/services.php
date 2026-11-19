@@ -13,6 +13,40 @@ if (!Loader::includeModule('iblock')) {
     die();
 }
 
+if (($_POST['scope'] ?? '') === 'home') {
+    $sectionId = filter_input(INPUT_POST, 'section', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    if (!$sectionId) {
+        http_response_code(400);
+        return;
+    }
+
+    $GLOBALS['mainServicesFilter'] = ['=PROPERTY_VIEW_ON_MAIN' => 137];
+    $APPLICATION->IncludeComponent('bitrix:news.list', 'main_services', [
+        'IBLOCK_ID' => '79',
+        'IBLOCK_TYPE' => 'services',
+        'NEWS_COUNT' => '12',
+        'HOME_CARDS_ONLY' => 'Y',
+        'PARENT_SECTION' => $sectionId,
+        'INCLUDE_SUBSECTIONS' => 'Y',
+        'STRICT_SECTION_CHECK' => 'Y',
+        'FILTER_NAME' => 'mainServicesFilter',
+        'CACHE_FILTER' => 'Y',
+        'CACHE_TYPE' => 'A',
+        'CACHE_TIME' => '3600',
+        'SORT_BY1' => 'SORT',
+        'SORT_ORDER1' => 'ASC',
+        'SORT_BY2' => 'ID',
+        'SORT_ORDER2' => 'ASC',
+        'PROPERTY_CODE' => ['TEXT', 'TAG'],
+        'DISPLAY_TOP_PAGER' => 'N',
+        'DISPLAY_BOTTOM_PAGER' => 'N',
+        'SET_TITLE' => 'N',
+        'INCLUDE_IBLOCK_INTO_CHAIN' => 'N',
+        'ADD_SECTIONS_CHAIN' => 'N',
+    ], false, ['HIDE_ICONS' => 'Y']);
+    return;
+}
+
 
 $filterName = 'arrFilter';
 

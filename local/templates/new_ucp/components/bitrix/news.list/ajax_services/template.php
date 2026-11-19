@@ -23,7 +23,7 @@ $this->setFrameMode(true);
         ?>
         <li id="<?= $this->GetEditAreaId($arItem['ID']); ?>" class="services__list-item">
             <a href="<?= $arItem['DETAIL_PAGE_URL'] ?>" class="services__list-item-img">
-                <img loading="lazy" src="<?= $arItem['PREVIEW_PICTURE']['SRC'] ?>" alt="<?= $arItem['NAME'] ?>" title="<?= $arItem['NAME'] ?>" />
+                <?= ucpResponsiveImage($arItem['PREVIEW_PICTURE'], [360, 720], '(max-width: 768px) 95vw, 360px', $arItem['NAME']) ?>
                 <div class="services__list-item-badge">
                     <div class="icon">
                         <img loading="lazy" src="<?= $arItem['ICON'] ?>" alt="<?= $arItem['SECTION_NAME'] ?>" />

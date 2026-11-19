@@ -142,6 +142,10 @@ unset($arItem);
 
 $arResult["PARENT_SECTIONS"] = [];
 
+if (($arParams['HOME_CARDS_ONLY'] ?? 'N') === 'Y') {
+    return;
+}
+
 
 // Создаем фабричную ORM-сущность именно для нашего инфоблока
 $sectionEntity = Section::compileEntityByIblock($arParams["IBLOCK_ID"]);

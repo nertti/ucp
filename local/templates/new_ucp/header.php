@@ -19,27 +19,15 @@ $isMainPage = $APPLICATION->GetCurPage(false) === '/';
 	<meta name="robots" content="noindex, nofollow" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <?php
-    Asset::getInstance()->addCss(SITE_TEMPLATE_PATH . '/dist/css/app.min.css', true, ['defer' => 'defer']);
-    Asset::getInstance()->addCss(SITE_TEMPLATE_PATH . '/dist/css/bvi.min.css', true, ['defer' => 'defer']);
-    Asset::getInstance()->addCss(SITE_TEMPLATE_PATH . '/dist/css/fancybox.min.css', true, ['defer' => 'defer']);
-
-    Asset::getInstance()->addJs(SITE_TEMPLATE_PATH . '/dist/js/fancybox.min.js', true, ['defer' => 'defer']);
-    Asset::getInstance()->addJs(SITE_TEMPLATE_PATH . '/dist/js/iconify-icon.min.js', true, ['defer' => 'defer']);
+    Asset::getInstance()->addCss(SITE_TEMPLATE_PATH . '/dist/css/app.min.css', true);
+    Asset::getInstance()->addCss(SITE_TEMPLATE_PATH . '/dist/css/bvi.min.css', true);
     ?>
 
-	<!--<script type="module" crossorigin="" src="/local/templates/new_ucp/dist/js/dev/app9.js"></script>-->
-	<script type="module" crossorigin="" src="/local/templates/new_ucp/dist/js/app9.min.js"></script>
+    <script type="module" src="<?= SITE_TEMPLATE_PATH ?>/dist/js/app9.min.js?v=<?= filemtime(__DIR__ . '/dist/js/app9.min.js') ?>"></script>
+    <script defer src="<?= SITE_TEMPLATE_PATH ?>/dist/js/site-media.js?v=<?= filemtime(__DIR__ . '/dist/js/site-media.js') ?>"></script>
 </head>
 
 <body>
-
-<?php $APPLICATION->IncludeFile(
-        "/include/header/preloader.php",
-        array(),
-        array(
-                "MODE" => "html"
-        )
-); ?>
 
 	<div id="panel"><?php $APPLICATION->ShowPanel();?></div>
     <div class="wrapper">
@@ -89,7 +77,7 @@ $isMainPage = $APPLICATION->GetCurPage(false) === '/';
                 <div class="header__accessibility" data-fls-dynamic=".header__accessibility-mobile,1200, 1">
                     <div class="socials__item">
                         <a href="#" class="bvi-open">
-                            <iconify-icon icon="mdi:eye" width="20.4" height="20.4" noobserver></iconify-icon>
+                            <?= ucpSiteIcon('mdi:eye', '20.4', '20.4') ?>
                         </a>
                     </div>
                     <div class="language-switcher notranslate" translate="no">
@@ -114,6 +102,7 @@ $isMainPage = $APPLICATION->GetCurPage(false) === '/';
                                 "CACHE_TYPE" => "A",
                                 "CACHE_TIME" => "3600",
                                 "COMPONENT_TEMPLATE" => "social_links_header",
+                                "TEMPLATE_REVISION" => "2",
                                 "IBLOCK_TYPE" => "news",
                                 "SORT_BY2" => "SORT",
                                 "SORT_ORDER2" => "ASC",
@@ -168,7 +157,7 @@ $isMainPage = $APPLICATION->GetCurPage(false) === '/';
                 <div class="header__mobile-action">
                     <div class="header__search-mobile"></div>
                     <button type="button" class="header__search-btn-mobile">
-                        <iconify-icon icon="lucide:search" width="18" height="18" noobserver></iconify-icon>
+                        <?= ucpSiteIcon('lucide:search', '18', '18') ?>
                     </button>
                     <div class="icon-menu-block">
                         <button type="button" class="menu__icon icon-menu"><span></span></button>
@@ -186,12 +175,7 @@ $isMainPage = $APPLICATION->GetCurPage(false) === '/';
                 type="button"
                 class="mobile-search__btn mobile-search__btn--search"
             >
-                <iconify-icon
-                    icon="lucide:search"
-                    width="20"
-                    height="20"
-                    noobserver
-                ></iconify-icon>
+                <?= ucpSiteIcon('lucide:search', '20', '20') ?>
             </button>
 
             <input
@@ -206,12 +190,7 @@ $isMainPage = $APPLICATION->GetCurPage(false) === '/';
                 type="button"
                 class="mobile-search__btn mobile-search__btn--clear"
             >
-                <iconify-icon
-                    icon="lucide:x"
-                    width="20"
-                    height="20"
-                    noobserver
-                ></iconify-icon>
+                <?= ucpSiteIcon('lucide:x', '20', '20') ?>
             </button>
 
         </div>

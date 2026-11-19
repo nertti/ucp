@@ -5,12 +5,7 @@
             class="header__search-btn header__search-btn--search"
         >
             <div class="header__search-btn-icon">
-                <iconify-icon
-                    icon="lucide:search"
-                    width="100%"
-                    height="100%"
-                    noobserver
-                ></iconify-icon>
+                <?= ucpSiteIcon('lucide:search', '100%', '100%') ?>
             </div>
         </button>
 
@@ -26,12 +21,7 @@
             class="header__search-btn header__search-btn--clear"
         >
             <div class="header__search-btn-icon">
-                <iconify-icon
-                    icon="lucide:x"
-                    width="100%"
-                    height="100%"
-                    noobserver
-                ></iconify-icon>
+                <?= ucpSiteIcon('lucide:x', '100%', '100%') ?>
             </div>
         </button>
     </div>

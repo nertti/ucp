@@ -13,16 +13,14 @@ $this->setFrameMode(true);
                 <div class="swiper-slide">
                     <a href="<?= $arItem['DETAIL_PAGE_URL']; ?>" id="<?= $this->GetEditAreaId($arItem['ID']); ?>">
                         <div class="home__feed-news-slider-img">
-                            <img loading="lazy" src="<?= $arItem['PREVIEW_PICTURE']['SRC'] ?>" alt="<?= $arItem["NAME"] ?>"
-                                 title="<?= $arItem["NAME"] ?>">
+                            <?= ucpResponsiveImage($arItem['PREVIEW_PICTURE'], [480, 768, 1200], '(max-width: 768px) 100vw, 650px', $arItem['NAME'], [], true) ?>
                             <div class="label">
                                 <span>Главная новость</span>
                             </div>
                         </div>
                         <div class="home__feed-news-slider-info">
                             <div class="date">
-                                <iconify-icon icon="lsicon:calendar-outline" width="18" height="18"
-                                              noobserver=""></iconify-icon>
+                                <?= ucpSiteIcon('lsicon:calendar-outline', '18', '18') ?>
                                 <span><?= $arItem['DISPLAY_ACTIVE_FROM'] ?></span>
                             </div>
                             <h4 class="title-four"><?= $arItem["NAME"] ?></h4>
@@ -36,11 +34,11 @@ $this->setFrameMode(true);
     <div class="home__feed-news-slider-action-mobile"></div>
     <div class="home__feed-news-slider-action" data-fls-dynamic=".home__feed-news-slider-action-mobile,1024, 1">
         <button class="home__feed-news-slider-button-prev swiper-button-prev">
-            <iconify-icon icon="lucide:chevron-left" width="30" height="30" noobserver></iconify-icon>
+            <?= ucpSiteIcon('lucide:chevron-left', '30', '30') ?>
         </button>
         <div class="home__feed-news-slider-pagination"></div>
         <button class="home__feed-news-slider-button-next swiper-button-next">
-            <iconify-icon icon="lucide:chevron-right" width="30" height="30" noobserver></iconify-icon>
+            <?= ucpSiteIcon('lucide:chevron-right', '30', '30') ?>
         </button>
     </div>
 </div>

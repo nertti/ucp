@@ -3,7 +3,7 @@
 <div class="button-wrapper">
     <a href="<?= htmlspecialcharsbx($block['url']) ?>" class="button-blue" <?php if (!empty($block['target'])): ?>target="<?= htmlspecialcharsbx($block['target']) ?>" <?php endif; ?>>
         <span><?= htmlspecialcharsbx($block['title']) ?></span>
-        <iconify-icon icon="lucide:chevron-right" width="24" height="24" noobserver=""></iconify-icon>
+        <?= ucpSiteIcon('lucide:chevron-right', '24', '24') ?>
     </a>
 </div>
 <?php endif;?>

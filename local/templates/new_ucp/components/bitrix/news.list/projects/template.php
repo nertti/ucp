@@ -23,18 +23,14 @@ $this->setFrameMode(true);
                 <div class="news__slider-wrapper">
                     <a href="/news/?project=<?=$arItem['PROPERTIES']['TAG']['VALUE']?>"
                        class="news__slider-img">
-                        <img loading="lazy" src="<?= $arItem['PREVIEW_PICTURE']['SRC'] ?>"
-                             alt="<?= $arItem['NAME'] ?>"
-                             title="<?= $arItem['NAME'] ?>"/>
+                        <?= ucpResponsiveImage($arItem['PREVIEW_PICTURE'], [480, 768, 1280], '(max-width: 768px) 100vw, 680px', $arItem['NAME'], [], true) ?>
                     </a>
                     <div class="news__slider-action">
                         <button class="news__slider-button-prev swiper-button-prev">
-                            <iconify-icon icon="lucide:chevron-left" width="24" height="24"
-                                          noobserver></iconify-icon>
+                            <?= ucpSiteIcon('lucide:chevron-left', '24', '24') ?>
                         </button>
                         <button class="news__slider-button-next swiper-button-next">
-                            <iconify-icon icon="lucide:chevron-right" width="24" height="24"
-                                          noobserver></iconify-icon>
+                            <?= ucpSiteIcon('lucide:chevron-right', '24', '24') ?>
                         </button>
                     </div>
                 </div>
@@ -50,8 +46,7 @@ $this->setFrameMode(true);
                         <a href="/news/?project=<?=$arItem['PROPERTIES']['TAG']['VALUE']?>"
                            class="button-detail">
                             <span>Подробне</span>
-                            <iconify-icon icon="lucide:chevron-right" width="24" height="24"
-                                          noobserver></iconify-icon>
+                            <?= ucpSiteIcon('lucide:chevron-right', '24', '24') ?>
                         </a>
                     </div>
                 </div>

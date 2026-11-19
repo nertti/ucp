@@ -20,7 +20,7 @@ $this->setFrameMode(true);
             ?>
             <li id="<?= $this->GetEditAreaId($arItem['ID']); ?>" class="socials__item">
                 <a href="<?= $arItem['PROPERTIES']['LINK']['VALUE'] ?>" target="_blank">
-                    <?= html_entity_decode($arItem['PROPERTIES']['SVG_ICON']['VALUE']['TEXT']) ?>
+                    <?= ucpStoredIcon(html_entity_decode($arItem['PROPERTIES']['SVG_ICON']['VALUE']['TEXT'] ?? '')) ?>
                 </a>
             </li>
         <?php endforeach; ?>

@@ -28,7 +28,7 @@ $this->setFrameMode(true);
                     <div id="<?= $this->GetEditAreaId($arItem['ID']); ?>" class="swiper-slide">
                         <a href="<?=$arItem["DETAIL_PAGE_URL"]; ?>">
                             <?php if (!empty($arItem["PREVIEW_PICTURE"]['SRC'])): ?>
-                                <img loading="lazy" src="<?=$arItem["PREVIEW_PICTURE"]['SRC']?>" alt="<?= $arItem["NAME"]; ?>">
+                                <?= ucpResponsiveImage($arItem['PREVIEW_PICTURE'], [480, 768, 1200], '(max-width: 768px) 100vw, 640px', $arItem['NAME'], [], true) ?>
                             <?php endif; ?>
                             <p><?= $arItem["NAME"]; ?></p>
                         </a>
@@ -37,10 +37,10 @@ $this->setFrameMode(true);
             </div>
             <div class="universities__branches-slider-action">
                 <button class="universities__branches-slider-button-prev swiper-button-prev">
-                    <iconify-icon icon="lucide:chevron-left" width="24" height="24" noobserver></iconify-icon>
+                    <?= ucpSiteIcon('lucide:chevron-left', '24', '24') ?>
                 </button>
                 <button class="universities__branches-slider-button-next swiper-button-next">
-                    <iconify-icon icon="lucide:chevron-right" width="24" height="24" noobserver></iconify-icon>
+                    <?= ucpSiteIcon('lucide:chevron-right', '24', '24') ?>
                 </button>
             </div>
         </div>

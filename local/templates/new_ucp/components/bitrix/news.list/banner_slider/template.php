@@ -2,19 +2,19 @@
     <div class="preview-slider swiper" data-fls-slider>
         <div class="swiper-wrapper">
             <?php
+            $firstBanner = reset($arResult['ITEMS']);
+            $firstBackground = $firstBanner['PROPERTIES']['BACKGROUND_IMAGE']['VALUE'] ?? null;
             foreach ($arResult['ITEMS'] as $arItem):
                 $this->AddEditAction($arItem['ID'], $arItem['EDIT_LINK'], CIBlock::GetArrayByID($arItem["IBLOCK_ID"], "ELEMENT_EDIT"));
                 $this->AddDeleteAction($arItem['ID'], $arItem['DELETE_LINK'], CIBlock::GetArrayByID($arItem["IBLOCK_ID"], "ELEMENT_DELETE"), array("CONFIRM" => GetMessage('CT_BNL_ELEMENT_DELETE_CONFIRM')));
 
                 $properties = $arItem['PROPERTIES'];
 
-                $backgroundImage = !empty($properties['BACKGROUND_IMAGE']['VALUE'])
-                        ? CFile::GetPath($properties['BACKGROUND_IMAGE']['VALUE'])
-                        : '';
-
-                $image = !empty($properties['IMAGE']['VALUE'])
-                        ? CFile::GetPath($properties['IMAGE']['VALUE'])
-                        : '';
+                $firstSlide = $arItem['ID'] === $firstBanner['ID'];
+                $backgroundImage = $properties['BACKGROUND_IMAGE']['VALUE'] ?? null;
+                $image = $properties['IMAGE']['VALUE'] ?? null;
+                $slideStyle = ($properties['VIEW_GRADIENT']['VALUE_XML_ID'] ?? '') === 'Y' ? '' : ' without-gradient';
+                $backgroundAttributes = $firstSlide ? ['loading' => 'eager', 'fetchpriority' => 'high'] : [];
 
                 $video = !empty($properties['VIDEO']['VALUE'])
                         ? CFile::GetPath($properties['VIDEO']['VALUE'])
@@ -52,54 +52,44 @@
                 ?>
                 <div id="<?= $this->GetEditAreaId($arItem['ID']); ?>" class="swiper-slide">
                     <?php if ($video): ?>
-                        <div class="preview-slider-video<?php if ($arItem['PROPERTIES']['VIEW_GRADIENT']['VALUE_XML_ID'] !== 'Y'): ?> without-gradient<?php endif; ?><?php if ($arItem['PROPERTIES']['VIEW_BLUR']['VALUE_XML_ID'] !== 'Y'): ?> without-gradient<?php endif; ?>">
+                        <div class="preview-slider-video<?= $slideStyle ?>">
+                            <?= ucpResponsiveImage($backgroundImage ?: $firstBackground, [480, 768, 1280, 1920], '100vw', '',
+                                $backgroundAttributes + ['class' => 'preview-slider-video-poster'], !$firstSlide) ?>
                             <video
-                                    src="<?= htmlspecialcharsbx($video) ?>"
-                                    autoplay
+                                    data-hero-video="<?= htmlspecialcharsbx($video) ?>"
                                     playsinline
                                     loop
                                     muted
-                                    preload="auto"
+                                    preload="none"
                             ></video>
                         </div>
                         <div class="preview-slider-logo-wrapper">
                             <div class="home__container">
-                                <img loading="lazy"
-                                     src="<?= $image ?>"
-                                     alt="<?= $arItem['NAME'] ?>"
-                                     title="<?= $arItem['NAME'] ?>"
-                                     class="preview-slider-logo"
-                                />
+                                <?= ucpResponsiveImage($image, [480, 960, 1440], '(max-width: 768px) 94vw, 1200px', $arItem['NAME'],
+                                    ['class' => 'preview-slider-logo'], !$firstSlide) ?>
+                                <button class="preview-slider-video-play" type="button" data-hero-play>
+                                    <?= ucpSiteIcon('lucide:play', '20', '20') ?>
+                                    <span>Воспроизвести видео</span>
+                                </button>
                             </div>
                         </div>
                         <div class="preview-slider-video-mute-wrapper">
                             <div class="home__container">
-                                <button class="preview-slider-video-mute" type="button">
-                                    <iconify-icon icon="octicon:unmute-16" width="24" height="24"
-                                                  noobserver></iconify-icon>
+                                <button class="preview-slider-video-mute" type="button" aria-label="Включить звук" data-hero-sound hidden>
+                                    <?= ucpSiteIcon('mdi:mute', '24', '24') ?>
                                 </button>
                             </div>
                         </div>
                     <?php elseif ($backgroundImage): ?>
-                        <div class="preview-slider-img
-                        <?php if ($arItem['PROPERTIES']['VIEW_GRADIENT']['VALUE_XML_ID'] !== 'Y'): ?> without-gradient<?php endif; ?>
-                        <?php if ($arItem['PROPERTIES']['VIEW_BLUR']['VALUE_XML_ID'] !== 'Y'): ?> without-gradient<?php endif; ?>">
-                            <img loading="eager"
-                                 etchpriority="high"
-                                 decoding="async"
-                                 src="<?= htmlspecialcharsbx($backgroundImage) ?>"
-                                 alt="<?= $arItem['NAME'] ?>"
-                                 title="<?= $arItem['NAME'] ?>">
+                        <div class="preview-slider-img<?= $slideStyle ?>">
+                            <?= ucpResponsiveImage($backgroundImage, [480, 768, 1280, 1920], '100vw', $arItem['NAME'],
+                                $backgroundAttributes, !$firstSlide) ?>
                         </div>
                         <?php if ($image): ?>
                             <div class="preview-slider-logo-wrapper">
                                 <div class="home__container">
-                                    <img src="<?= htmlspecialcharsbx($image) ?>"
-                                         alt="<?= $arItem['NAME'] ?>"
-                                         loading="eager"
-                                         etchpriority="high"
-                                         decoding="async"
-                                         title="<?= $arItem['NAME'] ?>" class="preview-slider-logo">
+                                    <?= ucpResponsiveImage($image, [480, 960, 1440], '(max-width: 768px) 94vw, 1200px', $arItem['NAME'],
+                                        ['class' => 'preview-slider-logo'], !$firstSlide) ?>
                                 </div>
                             </div>
                         <?php endif; ?>
@@ -122,12 +112,7 @@
                                     <span>
                                         <?= htmlspecialcharsbx($button['TEXT']) ?>
                                     </span>
-                                                <iconify-icon
-                                                        icon="lucide:chevron-right"
-                                                        width="24"
-                                                        height="24"
-                                                        noobserver
-                                                ></iconify-icon>
+                                                <?= ucpSiteIcon('lucide:chevron-right', '24', '24') ?>
                                             </a>
                                         <?php endforeach; ?>
                                     </div>

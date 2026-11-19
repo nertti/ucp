@@ -1,6 +1,6 @@
 <p>Адрес</p>
 <a href="#">
-    <iconify-icon icon="mdi:map-marker" width="24" height="24" noobserver></iconify-icon>
+    <?= ucpSiteIcon('mdi:map-marker', '24', '24') ?>
     <span>
                                 Республика Беларусь, г. Минск, 220118, ул. Машиностроителей, 25
                             </span>

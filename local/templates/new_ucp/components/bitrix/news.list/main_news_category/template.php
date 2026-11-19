@@ -11,7 +11,7 @@ $this->setFrameMode(true);
         <li id="<?= $this->GetEditAreaId($arItem['ID']); ?>" class="home__feed-news-item" data-category="<?=$arItem['PROPERTIES']['CATEGORY']['VALUE']?>">
             <a href="<?= $arItem['DETAIL_PAGE_URL']; ?>">
                 <div class="home__feed-news-item-img">
-                    <img loading="lazy" src="<?= $arItem['PREVIEW_PICTURE']['SRC'] ?>" alt="<?= $arItem["NAME"] ?>">
+                    <?= ucpResponsiveImage($arItem['PREVIEW_PICTURE'], [240, 480], '(max-width: 768px) 30vw, 240px', $arItem['NAME'], [], true) ?>
                     <?php if (!empty($arItem['ICON'])): ?>
                         <div class="icon">
                             <?= $arItem['ICON'] ?>
@@ -20,8 +20,7 @@ $this->setFrameMode(true);
                 </div>
                 <div class="home__feed-news-info">
                     <div class="date">
-                        <iconify-icon icon="lsicon:calendar-outline" width="18" height="18"
-                                      noobserver=""></iconify-icon>
+                        <?= ucpSiteIcon('lsicon:calendar-outline', '18', '18') ?>
                         <span><?= $arItem['DISPLAY_ACTIVE_FROM'] ?></span>
                     </div>
                     <p><?= $arItem["NAME"] ?></p>

@@ -19,8 +19,9 @@ $this->setFrameMode(true);
             $this->AddDeleteAction($arItem['ID'], $arItem['DELETE_LINK'], CIBlock::GetArrayByID($arItem["IBLOCK_ID"], "ELEMENT_DELETE"), array("CONFIRM" => GetMessage('CT_BNL_ELEMENT_DELETE_CONFIRM')));
             ?>
             <li id="<?= $this->GetEditAreaId($arItem['ID']); ?>" class="home__feed-nav-item">
-                <a href="<?= $arItem['PROPERTIES']['LINK']['VALUE'] ?>" style="background: url(<?= CFile::GetPath($arItem['PROPERTIES']['BACKGROUND']['VALUE']) ?>) #d3d3d3 50%/cover no-repeat;">
-                    <img loading="lazy" src="<?= CFile::GetPath($arItem['PROPERTIES']['ICON_DESKTOP']['VALUE']) ?>" alt="<?= $arItem['NAME'] ?>"/>
+                <a href="<?= $arItem['PROPERTIES']['LINK']['VALUE'] ?>" class="home-link-card">
+                    <?= ucpResponsiveImage($arItem['PROPERTIES']['BACKGROUND']['VALUE'], [240, 480], '240px', '', ['class' => 'home-link-background'], true) ?>
+                    <?= ucpResponsiveImage($arItem['PROPERTIES']['ICON_DESKTOP']['VALUE'], [120, 240], '120px', $arItem['NAME'], [], true) ?>
                     <p><?= $arItem['NAME'] ?></p>
                 </a>
             </li>

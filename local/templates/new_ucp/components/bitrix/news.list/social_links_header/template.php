@@ -19,8 +19,8 @@ $this->setFrameMode(true);
             $this->AddDeleteAction($arItem['ID'], $arItem['DELETE_LINK'], CIBlock::GetArrayByID($arItem["IBLOCK_ID"], "ELEMENT_DELETE"), array("CONFIRM" => GetMessage('CT_BNL_ELEMENT_DELETE_CONFIRM')));
             ?>
             <li id="<?= $this->GetEditAreaId($arItem['ID']); ?>" class="socials__item">
-                <a href="<?= $arItem['PROPERTIES']['LINK']['VALUE'] ?>" target="_blank">
-                    <?= html_entity_decode($arItem['PROPERTIES']['SVG_ICON']['VALUE']['TEXT']) ?>
+                <a href="<?= $arItem['PROPERTIES']['LINK']['VALUE'] ?>" target="_blank" aria-label="<?= htmlspecialcharsbx($arItem['NAME']) ?>">
+                    <?= ucpStoredIcon(html_entity_decode($arItem['PROPERTIES']['SVG_ICON']['VALUE']['TEXT'] ?? '')) ?>
                 </a>
             </li>
         <?php endforeach; ?>

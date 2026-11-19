@@ -22,7 +22,7 @@ $this->setFrameMode(true);
                 <a href="<?= $arItem['PROPERTIES']['LINK']['VALUE'] ?>">
                     <p><?= $arItem['NAME'] ?></p>
                     <div class="icon">
-                        <img loading="lazy" src="<?= CFile::GetPath($arItem['PROPERTIES']['ICON_MOBILE']['VALUE']) ?>" alt="<?= $arItem['NAME'] ?>"/>
+                        <?= ucpResponsiveImage($arItem['PROPERTIES']['ICON_MOBILE']['VALUE'], [64, 128], '64px', $arItem['NAME'], [], true) ?>
                     </div>
                 </a>
             </li>
