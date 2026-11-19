@@ -33,6 +33,7 @@ if ($search !== '') {
 
 }
 
+
 /**
  * =========================================================
  * КАТЕГОРИИ
@@ -46,9 +47,9 @@ if (!is_array($sections)) {
 }
 
 $sections = array_values(
-        array_filter(
-                array_map('intval', $sections)
-        )
+    array_filter(
+        array_map('intval', $sections)
+    )
 );
 
 if (!empty($sections)) {
@@ -68,18 +69,18 @@ if (!empty($sections)) {
          * и его границы в дереве.
          */
         $section = CIBlockSection::GetList(
-                [],
-                [
-                        'IBLOCK_ID' => $iblockId,
-                        'ID' => $sectionId,
-                        'ACTIVE' => 'Y',
-                ],
-                false,
-                [
-                        'ID',
-                        'LEFT_MARGIN',
-                        'RIGHT_MARGIN',
-                ]
+            [],
+            [
+                'IBLOCK_ID' => $iblockId,
+                'ID' => $sectionId,
+                'ACTIVE' => 'Y',
+            ],
+            false,
+            [
+                'ID',
+                'LEFT_MARGIN',
+                'RIGHT_MARGIN',
+            ]
         )->Fetch();
 
         if (!$section) {
@@ -92,15 +93,15 @@ if (!empty($sections)) {
          * любой глубины.
          */
         $rsSections = CIBlockSection::GetList(
-                ['LEFT_MARGIN' => 'ASC'],
-                [
-                        'IBLOCK_ID' => $iblockId,
-                        'ACTIVE' => 'Y',
-                        '>=LEFT_MARGIN' => $section['LEFT_MARGIN'],
-                        '<=RIGHT_MARGIN' => $section['RIGHT_MARGIN'],
-                ],
-                false,
-                ['ID']
+            ['LEFT_MARGIN' => 'ASC'],
+            [
+                'IBLOCK_ID' => $iblockId,
+                'ACTIVE' => 'Y',
+                '>=LEFT_MARGIN' => $section['LEFT_MARGIN'],
+                '<=RIGHT_MARGIN' => $section['RIGHT_MARGIN'],
+            ],
+            false,
+            ['ID']
         );
 
         while ($subSection = $rsSections->Fetch()) {
@@ -114,16 +115,17 @@ if (!empty($sections)) {
      * Убираем дубли.
      */
     $allSections = array_values(
-            array_unique($allSections)
+        array_unique($allSections)
     );
 
     if (!empty($allSections)) {
 
         $GLOBALS[$filterName]['SECTION_ID'] =
-                $allSections;
+            $allSections;
 
     }
 }
+
 /**
  * =========================================================
  * TAG
@@ -279,7 +281,7 @@ switch ($sort) {
                     "INCLUDE_IBLOCK_INTO_CHAIN" => "N",
                     "INCLUDE_SUBSECTIONS" => "Y",
                     "MESSAGE_404" => "",
-                    "NEWS_COUNT" => "21",
+                    "NEWS_COUNT" => "24",
                     "PAGER_DESC_NUMBERING" => "N",
                     "PAGER_DESC_NUMBERING_CACHE_TIME" => "36000",
                     "PAGER_SHOW_ALL" => "N",

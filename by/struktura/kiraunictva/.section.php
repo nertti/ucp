@@ -1,6 +1,0 @@
-<?
-$sSectionName = "Кіраўніцтва";
-$arDirProperties = array(
-
-);
-?>

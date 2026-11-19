@@ -23,14 +23,14 @@ $aMenuLinks = Array(
 	),
 	Array(
 		"Услуги", 
-		"/structure/institut-professionalnogo-obrazovaniya/uslugi/", 
+		"/services/?institute=145", 
 		Array(), 
 		Array(), 
 		"" 
 	),
 	Array(
-		"Ресурсы", 
-		"/structure/institut-professionalnogo-obrazovaniya/resursy/", 
+		"Система дистанционного обучения", 
+		"/structure/institut-professionalnogo-obrazovaniya/sistema-distantsionnogo-obucheniya", 
 		Array(), 
 		Array(), 
 		"" 

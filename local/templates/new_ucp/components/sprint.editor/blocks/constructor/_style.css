@@ -1,13 +1,64 @@
-.page__content-block .text{
-    /*text-indent: 15px;*/
-    line-height: 0.85; /* уменьшенный межстрочный интервал */
+/*
+.page__content-block ol, .page__content-block ul:not(.home__feed-nav-list){
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	padding-inline-start: 16px;
 }
-.page__content-block .text::first-letter {
-  margin-left: 15px; 
+*/
+.page__content-block ol, 
+.page__content-block ul:not(.home__feed-nav-list) {
+    list-style-position: inside;
 }
-.page__content-block a {
+.page__content-block ul:not(.home__feed-nav-list) li {
+    display: list-item !important;
+}
+
+.page__content-block ol li, 
+.page__content-block ul:not(.home__feed-nav-list) li {
+    text-indent: 2em;
+}
+.page__content-block p a::after {
+  display: none !important;
+}
+.page__content-block .text a {
   text-indent: 0;
+  display: inline !important;
+}
+.page__info .text a {
+  text-indent: 0;
+  display: inline !important;
 }
 .title-four {
   color: var(--blue) !important;
+}
+.page__info-block > p {
+    text-indent: 2em; 
+}
+.text-caption {
+    text-indent: 2em; 
+}
+.services__list-item-info-content > p {
+    text-indent: 2em; 
+}
+.news__slider-info > .text {
+    text-indent: 2em; 
+}
+.services__list-item-info-content > p {
+    text-indent: 2em;
+}
+.page__info-group > p {
+    text-indent: 2em;
+}
+.home__feed-nav-list > li {
+list-style: none;
+}
+.text > p {
+    text-indent: 2em;
+}
+@media (max-width: 650px) {
+  .page__content-block p, .page__content-block .text {
+    font-size: 14px;
+    line-height: 18px;
+  }
 }

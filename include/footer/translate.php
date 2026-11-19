@@ -1,7 +1,9 @@
 <style>
-    /* Скрываем верхнюю панель Google Translate */
-    .goog-te-banner-frame,
-    .skiptranslate,
+    /* Скрываем только верхнюю панель Google Translate */
+    .goog-te-banner-frame {
+        display: none !important;
+    }
+
     #goog-gt-tt,
     .goog-te-balloon-frame {
         display: none !important;
@@ -15,194 +17,208 @@
         background: transparent !important;
         box-shadow: none !important;
     }
+
+    /* Контейнер виджета не отображается в интерфейсе */
+    #google_translate_element {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
 </style>
+
+<div id="google_translate_element"></div>
 
 <script>
     const googleTranslateConfig = {
-        lang: "ru",
+        lang: "ru"
     };
 
     let googleTranslateLoaded = false;
     let googleTranslateLoading = false;
 
-    /**
-     * Инициализация Google Translate
+    /*
+     * Получение cookie
+     */
+    function getCookie(name) {
+        const escaped = name.replace(
+            /([.*+?^${}()|[\]\\])/g,
+            "\\$1"
+        );
+
+        const match = document.cookie.match(
+            new RegExp("(?:^|;\\s*)" + escaped + "=([^;]*)")
+        );
+
+        return match
+            ? decodeURIComponent(match[1])
+            : null;
+    }
+
+    /*
+     * Получение текущего языка.
+     * Если перевод отключён — возвращаем русский.
+     */
+    function TranslateGetCode() {
+        const value = getCookie("googtrans");
+
+        if (!value) {
+            return "ru";
+        }
+
+        const parts = value.split("/");
+        const code = parts[parts.length - 1];
+
+        return code || "ru";
+    }
+
+    /*
+     * Установка языка через cookie Google Translate.
+     */
+    function TranslateSetCookie(code) {
+        const value = "/ru/" + code;
+
+        // Удаляем старые варианты cookie,
+        // которые могли быть созданы предыдущим кодом.
+        const hostname = window.location.hostname;
+        const parts = hostname.split(".");
+
+        const domains = new Set([
+            hostname,
+            "." + hostname
+        ]);
+
+        if (
+            parts.length >= 2 &&
+            !hostname.includes("localhost")
+        ) {
+            domains.add(
+                "." + parts.slice(-2).join(".")
+            );
+        }
+
+        domains.forEach(function (domain) {
+            document.cookie =
+                "googtrans=; Max-Age=0; path=/; domain=" +
+                domain + ";";
+        });
+
+        // Создаём одну cookie с исходным языком ru.
+        document.cookie =
+            "googtrans=" + value +
+            "; path=/; SameSite=Lax";
+
+        sessionStorage.removeItem("googtrans");
+        localStorage.removeItem("googtrans");
+    }
+
+    /*
+     * Обновление меню.
+     * Ни один язык не скрывается.
+     */
+    function updateLanguageMenu() {
+        const code = TranslateGetCode();
+
+        document.querySelectorAll(
+            ".header__lang-dropdown .header__lang-option"
+        ).forEach(function (option) {
+            option.style.display = "";
+
+            option.classList.toggle(
+                "active",
+                option.dataset.googleLang === code
+            );
+        });
+
+        const currentButton = document.querySelector(
+            ".header__lang-current"
+        );
+
+        if (currentButton) {
+            currentButton.textContent = code.toUpperCase();
+        }
+    }
+
+    /*
+     * Инициализация Google Translate.
      */
     function TranslateInit() {
         googleTranslateLoaded = true;
         googleTranslateLoading = false;
 
-        const code = TranslateGetCode();
-
-        // Показываем все языки
-        const langOptions = document.querySelectorAll(
-            '.header__lang-dropdown .header__lang-option'
+        new google.translate.TranslateElement(
+            {
+                pageLanguage: "ru",
+                autoDisplay: false
+            },
+            "google_translate_element"
         );
 
-        langOptions.forEach(option => {
-            option.style.display = '';
-            option.classList.remove(
-                'language__img_active',
-                'active'
-            );
-        });
-
-        // Скрываем текущий язык
-        const activeOption = document.querySelector(
-            `[data-google-lang="${code}"]`
-        );
-
-        if (activeOption) {
-            activeOption.style.display = 'none';
-        }
-
-        // Текущий язык
-        const currentLangBtn = document.querySelector(
-            '.header__lang-current'
-        );
-
-        if (currentLangBtn) {
-            currentLangBtn.textContent = code.toUpperCase();
-        }
-
-        // Инициализация Google Translate
-        new google.translate.TranslateElement({
-            pageLanguage: googleTranslateConfig.lang,
-        });
-
-        // Обработчики языков
-        langOptions.forEach(option => {
-            // Чтобы обработчик не добавлялся несколько раз
-            if (option.dataset.translateInitialized) {
-                return;
-            }
-
-            option.dataset.translateInitialized = 'true';
-
-            option.addEventListener('click', function (e) {
-                e.preventDefault();
-
-                const selectedLang = this.getAttribute(
-                    'data-google-lang'
-                );
-
-                TranslateSetCookie(selectedLang);
-
-                window.location.reload();
-            });
-        });
+        updateLanguageMenu();
     }
 
-
-    /**
-     * Загружает Google Translate только при необходимости
+    /*
+     * Загрузка Google Translate.
      */
     function loadGoogleTranslate() {
-        // Уже загружен
-        if (googleTranslateLoaded) {
-            return;
-        }
-
-        // Уже идёт загрузка
-        if (googleTranslateLoading) {
+        if (googleTranslateLoaded || googleTranslateLoading) {
             return;
         }
 
         googleTranslateLoading = true;
 
-        // callback Google
         window.TranslateInit = TranslateInit;
 
-        const script = document.createElement('script');
+        const script = document.createElement("script");
 
         script.src =
-            'https://translate.google.com/translate_a/element.js?cb=TranslateInit';
+            "https://translate.google.com/translate_a/element.js?cb=TranslateInit";
 
         script.async = true;
 
         script.onerror = function () {
             googleTranslateLoading = false;
 
-            console.warn(
-                'Google Translate недоступен'
+            console.error(
+                "Не удалось загрузить Google Translate"
             );
         };
 
         document.head.appendChild(script);
     }
 
-
-    /**
-     * Чтение cookie
+    /*
+     * Обработка выбора языка.
      */
-    function getCookie(name) {
-        const matches = document.cookie.match(
-            new RegExp(
-                "(?:^|; )" +
-                name.replace(
-                    /([\.$?*|{}\(\)\[\]\\\/\+^])/g,
-                    '\\$1'
-                ) +
-                "=([^;]*)"
-            )
-        );
+    document.addEventListener("DOMContentLoaded", function () {
+        updateLanguageMenu();
 
-        return matches
-            ? decodeURIComponent(matches[1])
-            : undefined;
-    }
+        document.querySelectorAll(
+            ".header__lang-dropdown .header__lang-option"
+        ).forEach(function (option) {
+            option.addEventListener("click", function (event) {
+                event.preventDefault();
 
+                const lang = this.dataset.googleLang;
 
-    /**
-     * Получение текущего языка
-     */
-    function TranslateGetCode() {
-        const googtrans = getCookie('googtrans');
+                if (!lang) {
+                    return;
+                }
 
-        if (
-            !googtrans ||
-            googtrans === "null" ||
-            googtrans === `/${googleTranslateConfig.lang}/${googleTranslateConfig.lang}` ||
-            googtrans === `/auto/${googleTranslateConfig.lang}`
-        ) {
-            return googleTranslateConfig.lang;
+                // Сохраняем язык и перезагружаем страницу.
+                // Для RU устанавливается /ru/ru,
+                // для EN — /ru/en, для BE — /ru/be.
+                TranslateSetCookie(lang);
+
+                window.location.reload();
+            });
+        });
+
+        // Если ранее был выбран перевод,
+        // загружаем виджет при открытии страницы.
+        if (TranslateGetCode() !== "ru") {
+            loadGoogleTranslate();
         }
-
-        return googtrans
-            .substring(googtrans.lastIndexOf('/') + 1)
-            .toLowerCase();
-    }
-
-
-    /**
-     * Установка cookie Google Translate
-     */
-    function TranslateSetCookie(code) {
-        const value = "/auto/" + code;
-        const domain = window.location.hostname;
-        const baseDomain = domain
-            .split('.')
-            .slice(-2)
-            .join('.');
-
-        sessionStorage.removeItem('googtrans');
-        localStorage.removeItem('googtrans');
-
-        document.cookie =
-            `googtrans=${value}; path=/;`;
-
-        document.cookie =
-            `googtrans=${value}; path=/; domain=${domain};`;
-
-        document.cookie =
-            `googtrans=${value}; path=/; domain=.${domain};`;
-
-        if (baseDomain !== domain) {
-            document.cookie =
-                `googtrans=${value}; path=/; domain=.${baseDomain};`;
-
-            document.cookie =
-                `googtrans=${value}; path=/; domain=${baseDomain};`;
-        }
-    }
+    });
 </script>

@@ -1,5 +1,5 @@
 <?
-$sSectionName = "Образовательный центр безопасности";
+$sSectionName = "Услуги";
 $arDirProperties = array(
 
 );

@@ -1,6 +1,0 @@
-<?
-$sSectionName = "Cпецыялізаваныя";
-$arDirProperties = Array(
-
-);
-?>

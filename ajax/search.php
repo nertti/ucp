@@ -1,3 +1,4 @@
+
 <?php
 
 define('STOP_STATISTICS', true);
@@ -7,19 +8,61 @@ define('PUBLIC_AJAX_MODE', true);
 
 require $_SERVER['DOCUMENT_ROOT'] . '/bitrix/modules/main/include/prolog_before.php';
 
+use Bitrix\Main\Loader;
+
+header('Content-Type: application/json; charset=UTF-8');
+
 $query = trim((string)($_GET['q'] ?? ''));
 
 if (mb_strlen($query) < 2) {
-    header('Content-Type: application/json; charset=UTF-8');
-
     echo json_encode([
         'success' => true,
         'items' => [],
-    ], JSON_UNESCAPED_UNICODE);
-
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
     exit;
 }
 
+if (!Loader::includeModule('iblock')) {
+    echo json_encode([
+        'success' => false,
+        'items' => [],
+    ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
+$items = [];
+
+/**
+ * 1. Поиск по названию элементов инфоблоков 2 и 79.
+ */
+$res = CIBlockElement::GetList(
+    ['NAME' => 'ASC'],
+    [
+        'IBLOCK_ID' => [2, 79],
+        'ACTIVE' => 'Y',
+        'ACTIVE_DATE' => 'Y',
+        '%NAME' => $query,
+    ],
+    false,
+    ['nTopCount' => 10],
+    ['ID', 'IBLOCK_ID', 'NAME', 'DETAIL_PAGE_URL']
+);
+
+while ($element = $res->GetNext()) {
+    $items[] = [
+        'id' => (int)$element['ID'],
+        'name' => $element['NAME'],
+        'url' => $element['DETAIL_PAGE_URL'],
+    ];
+}
+
+global $customSearchItems;
+$customSearchItems = $items;
+
+/**
+ * 2. Стандартный поиск по остальному контенту.
+ * Настройки поиска сохраняем.
+ */
 $APPLICATION->IncludeComponent(
     'bitrix:search.page',
     'ajax',

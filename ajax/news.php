@@ -136,5 +136,3 @@ if (!empty($_POST['is-project'])) {
                 "PAGER_BASE_LINK" => "/news/",
         ),
 ); ?>
-
-

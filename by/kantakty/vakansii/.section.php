@@ -1,6 +1,0 @@
-<?
-$sSectionName = "Вакансіі";
-$arDirProperties = array(
-
-);
-?>

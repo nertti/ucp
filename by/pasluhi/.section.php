@@ -1,6 +1,0 @@
-<?
-$sSectionName = "Паслугі";
-$arDirProperties = Array(
-
-);
-?>

@@ -1,6 +1,0 @@
-<?
-$sSectionName = "Бібліятэка";
-$arDirProperties = array(
-
-);
-?>

@@ -1,8 +1,15 @@
 <?
 $aMenuLinks = Array(
 	Array(
-		"Образовательная и просветительская", 
+		"Образовательная", 
 		"obrazovatelnaya/", 
+		Array(), 
+		Array(), 
+		"" 
+	),
+	Array(
+		"Просветительская", 
+		"prosvetitelskaya/", 
 		Array(), 
 		Array(), 
 		"" 
@@ -15,8 +22,8 @@ $aMenuLinks = Array(
 		"" 
 	),
 	Array(
-		"Формирование культуры безопасности жизнедеятельности", 
-		"/activity/formirovanie-kultury-bezopasnosti-zhiznedeyatelnosti/", 
+		"Культура безопасности", 
+		"https://ucp.by/activity/kultura-bezopasnosti/", 
 		Array(), 
 		Array(), 
 		"" 
@@ -51,7 +58,7 @@ $aMenuLinks = Array(
 	),
 	Array(
 		"Технические комитеты", 
-		"/activity/tekhnicheskiy-komitet-tk-by-35/", 
+		"https://ucp.by/activity/tekhnicheskiy-komitet", 
 		Array(), 
 		Array(), 
 		"" 

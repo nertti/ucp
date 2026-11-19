@@ -1,12 +1,42 @@
-.page__info p {
-    /*text-indent: 15px;*/
-    line-height: 0.85; /* уменьшенный межстрочный интервал */
+.page__content-block ol li, 
+.page__content-block ul:not(.home__feed-nav-list, .hashtags) li {
+    text-indent: 2em;
 }
-.page__info p::first-letter {
-  margin-left: 15px; 
-}
-.page__info a {
+
+.page__content-block .text a {
+  display: inline !important;
   text-indent: 0;
+}
+.title-four {
+  color: var(--blue) !important;
+}
+.page__info-block > p {
+    text-indent: 2em; 
+}
+.text-caption {
+    text-indent: 2em; 
+}
+.services__list-item-info-content > p {
+    text-indent: 2em; 
+}
+.news__slider-info > .text {
+    text-indent: 2em; 
+}
+.services__list-item-info-content > p {
+    text-indent: 2em;
+}
+.page__info-group > p {
+    text-indent: 2em;
+}
+.home__feed-nav-list > li {
+list-style: none;
+}
+.text > p {
+    text-indent: 2em;
+}
+.page__info .text a {
+  text-indent: 0;
+  display: inline !important;
 }
 iframe, video, img {
   width: 100%;

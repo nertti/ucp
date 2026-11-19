@@ -1,6 +1,0 @@
-<?
-$sSectionName = "Выдавецкая";
-$arDirProperties = array(
-
-);
-?>

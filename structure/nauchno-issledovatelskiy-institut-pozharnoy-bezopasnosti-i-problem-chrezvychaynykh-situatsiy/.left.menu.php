@@ -23,7 +23,7 @@ $aMenuLinks = Array(
 	),
 	Array(
 		"Услуги", 
-		"/structure/nauchno-issledovatelskiy-institut-pozharnoy-bezopasnosti-i-problem-chrezvychaynykh-situatsiy/uslugi/", 
+		"https://ucp.by/services/?institute=143", 
 		Array(), 
 		Array(), 
 		"" 

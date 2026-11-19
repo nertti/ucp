@@ -1,6 +1,0 @@
-<?
-$sSectionName = 'Кантакты';
-$arDirProperties = Array(
-
-);
-?>

@@ -1,6 +1,0 @@
-<?
-$sSectionName = "Міжнародная";
-$arDirProperties = Array(
-
-);
-?>

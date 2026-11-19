@@ -1,21 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
-  <component name="PublishConfigData" serverName="test" remoteFilesAllowedToDisappearOnAutoupload="false" confirmBeforeUploading="false">
+  <component name="PublishConfigData" serverName="prod" remoteFilesAllowedToDisappearOnAutoupload="false" confirmBeforeUploading="false">
     <option name="confirmBeforeUploading" value="false" />
     <serverData>
-      <paths name="test">
+      <paths name="prod">
         <serverdata>
           <mappings>
             <mapping deploy="/" local="$PROJECT_DIR$" web="/" />
           </mappings>
           <excludedPaths>
+            <excludedPath path="/.well-known" />
             <excludedPath path="/bitrix" />
-            <excludedPath path="/ab_sajdfkasjhfjdflasjkhflaskfhlaskdfhasldhfaklsdjh" />
-            <excludedPath path="/phpMyAdmin-5.2.1-all-languages-9b74c9897bac770ffc029102a200c5de" />
-            <excludedPath path="/upload" />
-            <excludedPath path="/webstat" />
-            <excludedPath path="/webstat.off" />
+            <excludedPath path="/BXTEMP-2026-11-19" />
+            <excludedPath path="/BXTEMP-2026-11-20" />
+            <excludedPath path="/desktop_app" />
+            <excludedPath path="/dist" />
             <excludedPath path="/www" />
+            <excludedPath path="/webstat.off" />
+            <excludedPath path="/webstat" />
+            <excludedPath path="/uspev_old" />
+            <excludedPath path="/ucp" />
+            <excludedPath path="/tst" />
+            <excludedPath path="/testovaya-stranitsa" />
+            <excludedPath path="/testFolder" />
+            <excludedPath path="/t" />
+            <excludedPath path="/stats" />
+            <excludedPath path="/sitemap" />
+            <excludedPath path="/site_pg" />
+            <excludedPath path="/site_bo" />
+            <excludedPath path="/site_55" />
+            <excludedPath path="/phpMyAdmin-5.2.1-all-languages-9b74c9897bac770ffc029102a200c5de" />
           </excludedPaths>
         </serverdata>
       </paths>

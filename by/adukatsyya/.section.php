@@ -1,6 +1,0 @@
-<?
-$sSectionName = "Адукацыя";
-$arDirProperties = array(
-
-);
-?>

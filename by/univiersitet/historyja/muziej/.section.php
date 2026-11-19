@@ -1,6 +1,0 @@
-<?
-$sSectionName = "Музей";
-$arDirProperties = Array(
-
-);
-?>

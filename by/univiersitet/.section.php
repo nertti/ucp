@@ -1,6 +1,0 @@
-<?
-$sSectionName = "Універсітэт";
-$arDirProperties = Array(
-
-);
-?>

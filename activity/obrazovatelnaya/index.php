@@ -4,7 +4,7 @@ $APPLICATION->SetTitle("Образовательная и просветител
 ?><? $APPLICATION->IncludeComponent("sprint.editor:blocks", "constructor", [
     'IBLOCK_TYPE' => 'static_pages',
     'IBLOCK_CODE' => 'static_pages',
-    'ELEMENT_CODE' => '3-1-0-obrazovatelnaya-i-prosvetitelskaya',
+    'ELEMENT_CODE' => '3-1-0-obrazovatelnaya',
     'PROPERTY_CODE' => 'EDITOR',
     'SHOW_AREAS' => 'Y',
 ]); ?>

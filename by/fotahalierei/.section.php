@@ -1,6 +1,0 @@
-<?
-$sSectionName = "Фотагалерэі";
-$arDirProperties = Array(
-
-);
-?>

@@ -11,29 +11,36 @@ use Bitrix\Main\Loader;
 
 header('Content-Type: application/json; charset=UTF-8');
 
-if (!Loader::includeModule('iblock')) {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Не удалось подключить модуль инфоблоков.'
-    ], JSON_UNESCAPED_UNICODE);
-
+/**
+ * Ответ в формате JSON
+ */
+$sendJson = static function (array $data): void {
+    echo json_encode($data, JSON_UNESCAPED_UNICODE);
     exit;
-}
+};
 
 /**
- * Только POST
+ * Проверка метода запроса
  */
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode([
+    $sendJson([
         'success' => false,
         'message' => 'Некорректный метод запроса.'
-    ], JSON_UNESCAPED_UNICODE);
-
-    exit;
+    ]);
 }
 
 /**
- * Какие поля разрешены для данной формы
+ * Подключение инфоблоков
+ */
+if (!Loader::includeModule('iblock')) {
+    $sendJson([
+        'success' => false,
+        'message' => 'Не удалось подключить модуль инфоблоков.'
+    ]);
+}
+
+/**
+ * Получение списка полей формы
  */
 $formFields = $_POST['FORM_FIELDS'] ?? [];
 
@@ -42,8 +49,8 @@ if (!is_array($formFields)) {
 }
 
 $formFields = array_map(
-    'trim',
-    array_map('strval', $formFields)
+    static fn($value): string => trim((string)$value),
+    $formFields
 );
 
 /**
@@ -62,21 +69,21 @@ $availableFields = [
 ];
 
 /**
- * Оставляем только известные XML_ID
+ * Оставляем только разрешённые поля
  */
 $formFields = array_values(
     array_intersect($formFields, $availableFields)
 );
 
 /**
- * Проверка наличия поля
+ * Проверка наличия поля в форме
  */
 $hasField = static function (string $xmlId) use ($formFields): bool {
     return in_array($xmlId, $formFields, true);
 };
 
 /**
- * Получение данных
+ * Получение данных формы
  */
 $serviceName = trim((string)($_POST['SERVICE_NAME'] ?? ''));
 $emailTo = trim((string)($_POST['EMAIL_TO'] ?? ''));
@@ -88,6 +95,7 @@ $email = trim((string)($_POST['email'] ?? ''));
 $address = trim((string)($_POST['address'] ?? ''));
 
 $organization = trim((string)($_POST['organization'] ?? ''));
+
 $organizationAddress = trim(
     (string)($_POST['organization_address'] ?? '')
 );
@@ -144,19 +152,23 @@ if ($hasField('CATEGORY') && $category === '') {
 }
 
 /**
- * Получатель письма
+ * Проверка получателя
  */
-if ($emailTo === '') {
-    $errors[] = 'Не указан получатель письма.';
+if (
+    $emailTo === ''
+    || !filter_var($emailTo, FILTER_VALIDATE_EMAIL)
+) {
+    $errors[] = 'Не указан корректный получатель письма.';
 }
 
+/**
+ * Возвращаем ошибки
+ */
 if (!empty($errors)) {
-    echo json_encode([
+    $sendJson([
         'success' => false,
         'message' => implode(' ', $errors)
-    ], JSON_UNESCAPED_UNICODE);
-
-    exit;
+    ]);
 }
 
 /**
@@ -172,7 +184,104 @@ $enterpriseList = [
 $enterpriseName = $enterpriseList[$enterprise] ?? $enterprise;
 
 /**
- * Поля письма
+ * Экранирование HTML
+ */
+$htmlEscape = static function ($value): string {
+    return htmlspecialchars(
+        (string)$value,
+        ENT_QUOTES | ENT_SUBSTITUTE,
+        'UTF-8'
+    );
+};
+
+/**
+ * Формирование HTML строки письма.
+ *
+ * Пустые поля не отображаются.
+ * Учитывается также наличие поля в форме.
+ */
+$makeMailField = static function (
+    string $xmlId,
+    string $label,
+    $value,
+    bool $last = false
+) use ($hasField, $htmlEscape): string {
+
+    if (!$hasField($xmlId)) {
+        return '';
+    }
+
+    $value = trim((string)$value);
+
+    if ($value === '') {
+        return '';
+    }
+
+    $border = $last
+        ? ''
+        : 'border-bottom:1px solid #e5e8ed;';
+
+    return '
+        <tr>
+            <td style="padding:14px 0;' . $border . '">
+                <div style="font-size:12px; line-height:18px; color:#737b8c; margin-bottom:4px;">
+                    ' . $htmlEscape($label) . '
+                </div>
+                <div style="font-size:15px; line-height:22px; color:#2b2f33; overflow-wrap:anywhere;">
+                    ' . nl2br($htmlEscape($value)) . '
+                </div>
+            </td>
+        </tr>
+    ';
+};
+
+/**
+ * Формирование динамического блока.
+ *
+ * Поля выводятся только тогда, когда:
+ * 1. Поле разрешено для формы.
+ * 2. Значение не пустое.
+ */
+$mailFieldsHtml = '';
+
+$mailFieldsHtml .= $makeMailField('NAME', 'ФИО', $name);
+$mailFieldsHtml .= $makeMailField('PHONE', 'Телефон', $phone);
+$mailFieldsHtml .= $makeMailField('EMAIL', 'Email', $email);
+$mailFieldsHtml .= $makeMailField('ADDRESS', 'Адрес', $address);
+
+$mailFieldsHtml .= $makeMailField(
+    'ORGANIZATION',
+    'Организация',
+    $organization
+);
+
+$mailFieldsHtml .= $makeMailField(
+    'ORGANIZATION_ADDRESS',
+    'Адрес организации',
+    $organizationAddress
+);
+
+$mailFieldsHtml .= $makeMailField(
+    'ENTERPRISE',
+    'Образование',
+    $enterpriseName
+);
+
+$mailFieldsHtml .= $makeMailField(
+    'POSITION',
+    'Должность',
+    $position
+);
+
+$mailFieldsHtml .= $makeMailField(
+    'CATEGORY',
+    'Категория слушателя',
+    $category,
+    true
+);
+
+/**
+ * Поля почтового события
  */
 $arFields = [
     'EMAIL_TO' => $emailTo,
@@ -194,10 +303,15 @@ $arFields = [
     'SERVICE_NAME' => $serviceName,
 
     'DATE' => date('d.m.Y H:i:s'),
+
+    /**
+     * Готовый HTML динамических полей.
+     */
+    'MAIL_FIELDS_HTML' => $mailFieldsHtml,
 ];
 
 /**
- * Отправка письма
+ * Отправка почтового события
  */
 $eventId = CEvent::Send(
     'SEND_SERVICE_MAIL',
@@ -205,18 +319,23 @@ $eventId = CEvent::Send(
     $arFields
 );
 
+/**
+ * Проверяем результат отправки в очередь Битрикс.
+ *
+ * CEvent::Send() не гарантирует фактическую доставку письма:
+ * письмо может быть поставлено в очередь на отправку.
+ */
 if (!$eventId) {
-    echo json_encode([
+    $sendJson([
         'success' => false,
         'message' => 'Не удалось отправить заявку. Попробуйте ещё раз.'
-    ], JSON_UNESCAPED_UNICODE);
-
-    exit;
+    ]);
 }
 
-echo json_encode([
+/**
+ * Успешный результат
+ */
+$sendJson([
     'success' => true,
     'message' => 'Заявка успешно отправлена!'
-], JSON_UNESCAPED_UNICODE);
-
-exit;
+]);

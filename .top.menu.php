@@ -37,7 +37,7 @@ $aMenuLinks = Array(
 	),
 	Array(
 		"Абитуриенту", 
-		"abiturientu/", 
+		"/priemnaya-kampaniya/", 
 		Array(), 
 		Array(), 
 		"" 

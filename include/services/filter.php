@@ -80,7 +80,7 @@ function renderServiceSections(array $sections): void
 
                 <div data-fls-spollers class="spollers">
 
-                    <details class="spollers__item"  data-fls-spollers-open>
+                    <details class="spollers__item"  >
 
                         <summary class="spollers__title">
 

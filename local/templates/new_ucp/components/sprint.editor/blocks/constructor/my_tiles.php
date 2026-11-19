@@ -1,97 +1,96 @@
-<style>
-
-.home__feed-nav-list {
-    display: grid;
-    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-    gap: 16px;
-
-    width: 100%;
-    margin: 0;
-    padding: 0;
-
-    list-style: none;
-}
-
-/* Планшет / небольшая ширина */
-@media (max-width: 1100px) {
-
-    .home__feed-nav-list[style*="--columns: 5"] {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-
-}
-
-</style><?php
+<?php
 /**
  * @var $block array
  * @var $this SprintEditorBlocksComponent
  */
 
 if (!empty($block['blocks'])):
+    ?>
 
-    $total = count($block['blocks']);
+    <style>
+        @media (max-width: 650px) {
+            .home__feed-nav-item a p {
+                font-size: 25px;
+                line-height: 30px;
+            }
+        }
+        @media (max-width: 950px) {
+            .home__feed-nav-item a p {
+                font-size: 15px;
+                line-height: 18px;
+            }
+        }
+        .home__feed-nav {
+            width: 100%;
+            min-width: 0;
+        }
 
-    // Максимум плиток в строке
-    $maxPerRow = 5;
+        .home__feed-nav-list {
+            display: grid;
 
-    // Количество строк
-    $rowCount = (int)ceil($total / $maxPerRow);
+            /*
+             * Карточка старается быть не меньше 220px.
+             * При наличии свободного места карточки
+             * равномерно растягиваются.
+             */
+            grid-template-columns: repeat(
+            auto-fit,
+            minmax(min(220px, 100%), 1fr)
+        );
 
-    // Равномерно распределяем элементы между строками
-    $base = intdiv($total, $rowCount);
-    $remainder = $total % $rowCount;
+            gap: 16px;
 
-    $rows = [];
+            width: 100%;
+            margin: 0;
+            padding: 0;
 
-    for ($i = 0; $i < $rowCount; $i++) {
-        $rows[] = $base + ($i < $remainder ? 1 : 0);
-    }
+            list-style: none;
+        }
 
-    $blockIndex = 0;
-?>
-<style>
+        /*
+         * Карточка всегда примерно 16:10
+         */
+        .home__feed-nav-list > li {
+            min-width: 0;
+            aspect-ratio: 16 / 10;
+        }
 
-.home__feed-nav-list {
-    display: grid;
-    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-    gap: 16px;
+        /*
+         * Растягиваем содержимое блока на всю карточку.
+         */
+        .home__feed-nav-list > li > * {
+            width: 100%;
+            height: 100%;
+            min-width: 0;
+        }
 
-    width: 100%;
-    margin: 0;
-    padding: 0;
 
-    list-style: none;
-}
+        /*
+         * Узкие контейнеры.
+         *
+         * Если ширина самого блока меньше 450px,
+         * автоматически показываем одну карточку.
+         */
+        @media (max-width: 449px) {
+            .home__feed-nav-list {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+        }
+    </style>
 
-/* Планшет / небольшая ширина */
-@media (max-width: 1100px) {
+    <nav class="home__feed-nav">
 
-    .home__feed-nav-list[style*="--columns: 5"] {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
+        <ul class="home__feed-nav-list">
 
-}
+            <?php foreach ($block['blocks'] as $item): ?>
 
-</style>
-<nav class="home__feed-nav">
+                <?php $this->includeBlock($item); ?>
 
-    <?php foreach ($rows as $columns): ?>
+            <?php endforeach; ?>
 
-        <ul
-            class="home__feed-nav-list"
-            style="--columns: <?= $columns ?>;"
-        >
-            <?php for ($i = 0; $i < $columns; $i++): ?>
-
-                <?php $this->includeBlock($block['blocks'][$blockIndex]); ?>
-
-                <?php $blockIndex++; ?>
-
-            <?php endfor; ?>
         </ul>
 
-    <?php endforeach; ?>
-
-</nav>
+    </nav>
 
 <?php endif; ?>

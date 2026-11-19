@@ -1,6 +1,0 @@
-<?
-$sSectionName = "Паліграфічныя";
-$arDirProperties = array(
-
-);
-?>

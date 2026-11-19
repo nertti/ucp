@@ -28,16 +28,15 @@ $images = Sprint\Editor\Blocks\Gallery::getImages(
     [
         'width' => 300,
         'height' => 300,
-        'exact' => BX_RESIZE_IMAGE_PROPORTIONAL,
+        'exact' => 0,
     ],
     [
         'width' => 1024,
         'height' => 1024,
-        'exact' => BX_RESIZE_IMAGE_PROPORTIONAL,
+        'exact' => 0,
         'filters' => $arWaterMark,
     ]
 );
-
 ?>
 
 <?php if (!empty($images)): ?>

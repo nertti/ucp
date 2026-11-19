@@ -1,6 +1,0 @@
-<?
-$sSectionName = "Вiдэа";
-$arDirProperties = array(
-
-);
-?>

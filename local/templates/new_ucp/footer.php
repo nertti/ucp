@@ -135,71 +135,145 @@
             );
             ?>
         </div>
-
-        <div class="footer__nav">
-            <?php
-            $APPLICATION->IncludeComponent(
-	"bitrix:menu", 
-	"bottom", 
-	[
-		"ALLOW_MULTI_SELECT" => "N",
-		"CHILD_MENU_TYPE" => "left",
-		"COMPOSITE_FRAME_MODE" => "A",
-		"COMPOSITE_FRAME_TYPE" => "AUTO",
-		"DELAY" => "N",
-		"MAX_LEVEL" => "2",
-		"MENU_CACHE_GET_VARS" => [
-		],
-		"MENU_CACHE_TIME" => "3600",
-		"MENU_CACHE_TYPE" => "N",
-		"MENU_CACHE_USE_GROUPS" => "Y",
-		"ROOT_MENU_TYPE" => "bottom",
-		"USE_EXT" => "Y",
-		"COMPONENT_TEMPLATE" => "bottom"
-	],
-	false
-);
-            ?>
-            <ul class="footer__contacts">
-                <li class="footer__contacts-item">
-                    <?php $APPLICATION->IncludeFile(
-                            "/include/footer/adress.php",
-                            array(),
-                            array(
-                                    "MODE" => "html"
-                            )
-                    ); ?>
-                </li>
-                <li class="footer__contacts-item">
-                    <?php $APPLICATION->IncludeFile(
-                            "/include/footer/phone.php",
-                            array(),
-                            array(
-                                    "MODE" => "html"
-                            )
-                    ); ?>
-                </li>
-                <li class="footer__contacts-item">
-                    <?php $APPLICATION->IncludeFile(
-                            "/include/footer/fax.php",
-                            array(),
-                            array(
-                                    "MODE" => "html"
-                            )
-                    ); ?>
-                </li>
-                <li class="footer__contacts-item">
-                    <?php $APPLICATION->IncludeFile(
-                            "/include/footer/email.php",
-                            array(),
-                            array(
-                                    "MODE" => "html"
-                            )
-                    ); ?>
-                </li>
-            </ul>
-        </div>
-
+        <?php if ($APPLICATION->GetCurPage(false) === '/'): ?>
+            <div class="footer__nav">
+                <?php
+                $APPLICATION->IncludeComponent(
+                        "bitrix:menu",
+                        "bottom",
+                        [
+                                "ALLOW_MULTI_SELECT" => "N",
+                                "CHILD_MENU_TYPE" => "left",
+                                "COMPOSITE_FRAME_MODE" => "A",
+                                "COMPOSITE_FRAME_TYPE" => "AUTO",
+                                "DELAY" => "N",
+                                "MAX_LEVEL" => "2",
+                                "MENU_CACHE_GET_VARS" => [
+                                ],
+                                "MENU_CACHE_TIME" => "3600",
+                                "MENU_CACHE_TYPE" => "N",
+                                "MENU_CACHE_USE_GROUPS" => "Y",
+                                "ROOT_MENU_TYPE" => "bottom",
+                                "USE_EXT" => "Y",
+                                "COMPONENT_TEMPLATE" => "bottom"
+                        ],
+                        false
+                );
+                ?>
+                <ul class="footer__contacts">
+                    <li class="footer__contacts-item">
+                        <?php $APPLICATION->IncludeFile(
+                                "/include/footer/adress.php",
+                                array(),
+                                array(
+                                        "MODE" => "html"
+                                )
+                        ); ?>
+                    </li>
+                    <li class="footer__contacts-item">
+                        <?php $APPLICATION->IncludeFile(
+                                "/include/footer/phone.php",
+                                array(),
+                                array(
+                                        "MODE" => "html"
+                                )
+                        ); ?>
+                    </li>
+                    <li class="footer__contacts-item">
+                        <?php $APPLICATION->IncludeFile(
+                                "/include/footer/fax.php",
+                                array(),
+                                array(
+                                        "MODE" => "html"
+                                )
+                        ); ?>
+                    </li>
+                    <li class="footer__contacts-item">
+                        <?php $APPLICATION->IncludeFile(
+                                "/include/footer/email.php",
+                                array(),
+                                array(
+                                        "MODE" => "html"
+                                )
+                        ); ?>
+                    </li>
+                </ul>
+            </div>
+        <?php else: ?>
+            <div class="footer__nav _two">
+                <div data-fls-spollers="1024,max" class="spollers">
+                    <details class="spollers__item" open="">
+                        <summary class="spollers__title" tabindex="-1"><a href="#">Университет гражданской защиты</a>
+                        </summary>
+                        <div class="spollers__body">
+                            <ul>
+                                <li><a href="#">Республика Беларусь, г. Минск, 220118, ул. Машиностроителей, 25</a></li>
+                                <li><a href="#">Контактная информация</a></li>
+                            </ul>
+                        </div>
+                    </details>
+                    <details class="spollers__item" open="">
+                        <summary class="spollers__title" tabindex="-1">
+                            <a href="#">Институт теории и практики безопасности жизнедеятельности</a>
+                        </summary>
+                        <div class="spollers__body">
+                            <ul>
+                                <li><a href="#">220090, г. Минск, ул. Олешева, 2 </a></li>
+                                <li><a href="#">Контактная информация</a></li>
+                            </ul>
+                        </div>
+                    </details>
+                    <details class="spollers__item" open="">
+                        <summary class="spollers__title" tabindex="-1">
+                            <a href="#">Научно-исследовательский институт пожарной безопасности и проблем чрезвычайных
+                                ситуаций</a>
+                        </summary>
+                        <div class="spollers__body">
+                            <ul>
+                                <li><a href="#">220046, г.Минск, ул.Солтыса</a></li>
+                                <li><a href="#">Контактная информация</a></li>
+                            </ul>
+                        </div>
+                    </details>
+                    <details class="spollers__item" open="">
+                        <summary class="spollers__title" tabindex="-1">
+                            <a href="#">Институт переподготовки и повышения квалификации</a>
+                        </summary>
+                        <div class="spollers__body">
+                            <ul>
+                                <li><a href="#">202135, Минская область, Борисовский район, д. Светлая Роща, д.1</a>
+                                </li>
+                                <li><a href="#">Контактная информация</a></li>
+                            </ul>
+                        </div>
+                    </details>
+                    <details class="spollers__item" open="">
+                        <summary class="spollers__title" tabindex="-1"><a href="#">Институт профессионального
+                                образования</a></summary>
+                        <div class="spollers__body">
+                            <ul>
+                                <li><a href="#">246023, г.Гомель, проспект Речицкий 35а.</a></li>
+                                <li><a href="#">Контактная информация</a></li>
+                            </ul>
+                        </div>
+                    </details>
+                    <details class="spollers__item" open="">
+                        <summary class="spollers__title" tabindex="-1"><a href="#">Специализированный лицей</a>
+                        </summary>
+                        <div class="spollers__body">
+                            <ul>
+                                <li>
+                                    <a href="#">247006, Гомельская область, Гомельский район, Улуковский сельский совет,
+                                        п. Ильич,
+                                        ул.Н.Сковородина, д.1</a>
+                                </li>
+                                <li><a href="#">Контактная информация</a></li>
+                            </ul>
+                        </div>
+                    </details>
+                </div>
+            </div>
+        <?php endif; ?>
         <div class="footer__bottom">
             <p class="footer__copyright">
                 <?php $APPLICATION->IncludeFile(

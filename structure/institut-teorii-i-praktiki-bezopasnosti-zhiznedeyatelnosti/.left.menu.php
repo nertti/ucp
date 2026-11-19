@@ -16,7 +16,7 @@ $aMenuLinks = Array(
 	),
 	Array(
 		"Факультет безопасности жизнедеятельности", 
-		"/structure/faculties/fakultet-bezopasnosti-zhiznedeyatelnosti/", 
+		"https://ucp.by/structure/institut-teorii-i-praktiki-bezopasnosti-zhiznedeyatelnosti/fakultet-bezopasnosti-zhiznedeyatelnosti/", 
 		Array(), 
 		Array(), 
 		"" 
@@ -44,7 +44,14 @@ $aMenuLinks = Array(
 	),
 	Array(
 		"Культура безопасности", 
-		"/structure/institut-teorii-i-praktiki-bezopasnosti-zhiznedeyatelnosti/resursy/", 
+		"https://ucp.by/activity/kultura-bezopasnosti/", 
+		Array(), 
+		Array(), 
+		"" 
+	),
+	Array(
+		"Услуги", 
+		"https://ucp.by/services/?institute=142", 
 		Array(), 
 		Array(), 
 		"" 
@@ -52,13 +59,6 @@ $aMenuLinks = Array(
 	Array(
 		"Контактная информация", 
 		"/structure/institut-teorii-i-praktiki-bezopasnosti-zhiznedeyatelnosti/kontaktnaya-informatsiya/", 
-		Array(), 
-		Array(), 
-		"" 
-	),
-	Array(
-		"Услуги", 
-		"https://ucp.by/services/", 
 		Array(), 
 		Array(), 
 		"" 

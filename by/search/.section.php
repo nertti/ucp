@@ -1,6 +1,0 @@
-<?
-$sSectionName = "Пошук";
-$arDirProperties = Array(
-
-);
-?>

@@ -1,15 +1,78 @@
 <?
 $aMenuLinks = Array(
 	Array(
-		"Руководство", 
-		"/structure/litsey-mchs/rukovodstvo/", 
+		"О Лицее", 
+		"/structure/litsey-mchs/o-litsee", 
 		Array(), 
 		Array(), 
 		"" 
 	),
 	Array(
-		"О Лицее", 
-		"https://liceymes.by/", 
+		"Деятельность", 
+		"/structure/litsey-mchs/deyatelnost/", 
+		Array(), 
+		Array(), 
+		"" 
+	),
+	Array(
+		"Наши достижения", 
+		"/structure/litsey-mchs/nashi-dostizheniya/", 
+		Array(), 
+		Array(), 
+		"" 
+	),
+	Array(
+		"Абитуриенту", 
+		"/structure/litsey-mchs/abiturientu/", 
+		Array(), 
+		Array(), 
+		"" 
+	),
+	Array(
+		"Родителям", 
+		"/structure/litsey-mchs/roditelyam/", 
+		Array(), 
+		Array(), 
+		"" 
+	),
+	Array(
+		"Центр безопасности", 
+		"/structure/litsey-mchs/tsentr-bezopasnosti/", 
+		Array(), 
+		Array(), 
+		"" 
+	),
+	Array(
+		"Преподавателям", 
+		"/structure/litsey-mchs/prepodavatelyam/", 
+		Array(), 
+		Array(), 
+		"" 
+	),
+	Array(
+		"Учащимся", 
+		"/structure/litsey-mchs/uchashchimsya/", 
+		Array(), 
+		Array(), 
+		"" 
+	),
+	Array(
+		"Одно окно", 
+		"/structure/litsey-mchs/odno-okno/", 
+		Array(), 
+		Array(), 
+		"" 
+	),
+	Array(
+		"Электронный журнал", 
+		"/structure/litsey-mchs/elektronnyy-zhurnal/", 
+		Array(), 
+		Array(), 
+		"" 
+	),
+	Array(
+		"Вакансии", 
+		"/structure/litsey-mchs/vakansii/", 
 		Array(), 
 		Array(), 
 		"" 

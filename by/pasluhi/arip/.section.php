@@ -1,6 +1,0 @@
-<?
-$sSectionName = "АРIП";
-$arDirProperties = Array(
-
-);
-?>

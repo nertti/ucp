@@ -1,6 +1,0 @@
-<?
-$sSectionName = "Cпартыўная";
-$arDirProperties = Array(
-
-);
-?>

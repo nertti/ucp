@@ -1,6 +1,0 @@
-<?
-$sSectionName = "ЭВМК";
-$arDirProperties = array(
-
-);
-?>

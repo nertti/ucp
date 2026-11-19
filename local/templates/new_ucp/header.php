@@ -27,7 +27,8 @@ $isMainPage = $APPLICATION->GetCurPage(false) === '/';
     Asset::getInstance()->addJs(SITE_TEMPLATE_PATH . '/dist/js/iconify-icon.min.js', true, ['defer' => 'defer']);
     ?>
 
-    <script type="module" crossorigin="" src="/local/templates/new_ucp/dist/js/app10.min.js"></script>
+	<!--<script type="module" crossorigin="" src="/local/templates/new_ucp/dist/js/dev/app9.js"></script>-->
+	<script type="module" crossorigin="" src="/local/templates/new_ucp/dist/js/app9.min.js"></script>
 </head>
 
 <body>
@@ -92,18 +93,23 @@ $isMainPage = $APPLICATION->GetCurPage(false) === '/';
                         </a>
                     </div>
                     <div class="header__lang">
-                        <div class="header__lang-pill">
-                            <button class="header__lang-btn" type="button">
-                                <span class="header__lang-current">RU</span>
-                            </button>
-
-                            <div class="header__lang-dropdown">
-                                <a href="#" class="header__lang-option language__img" data-lang="ru" data-google-lang="ru">RU</a>
-                                <a href="#" class="header__lang-option language__img" data-lang="en" data-google-lang="en">EN</a>
-                                <a href="#" class="header__lang-option language__img" data-lang="be" data-google-lang="be">BE</a>
-                            </div>
-                        </div>
-                    </div>
+						<div class="header__lang-pill">
+							<button class="header__lang-btn" type="button">
+								<span class="header__lang-current">RU</span>
+							</button>
+					
+							<div class="header__lang-dropdown">
+								<a href="#" class="header__lang-option language__img"
+								   data-lang="ru" data-google-lang="ru">RU</a>
+					
+								<a href="#" class="header__lang-option language__img"
+								   data-lang="en" data-google-lang="en">EN</a>
+					
+								<a href="#" class="header__lang-option language__img"
+								   data-lang="be" data-google-lang="be">BE</a>
+							</div>
+						</div>
+					</div>
                 </div>
                 <?php
                 $APPLICATION->IncludeComponent(

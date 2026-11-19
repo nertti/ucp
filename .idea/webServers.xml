@@ -2,8 +2,8 @@
 <project version="4">
   <component name="WebServers">
     <option name="servers">
-      <webServer id="4631d6c7-2b53-41a3-80aa-a5876e192ef8" name="test">
-        <fileTransfer rootFolder="/var/www/ucp.itg-soft.by/web" accessType="SFTP" host="85.209.148.131" port="22" sshConfigId="82a33676-4e36-4b7c-ad05-6a98c99465ba" sshConfig="root@85.209.148.131:22 password">
+      <webServer id="34c53780-4832-40b5-9b44-dd09ac617b7f" name="prod">
+        <fileTransfer rootFolder="/www/" accessType="SFTP" host="195.50.6.209" port="22" sshConfigId="8c1f0865-a1c9-4298-8a54-7d07855635c6" sshConfig="devuser@195.50.6.209:22 password">
           <advancedOptions>
             <advancedOptions dataProtectionLevel="Private" keepAliveTimeout="0" passiveMode="true" shareSSLContext="true" />
           </advancedOptions>
