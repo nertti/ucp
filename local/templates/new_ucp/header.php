@@ -92,24 +92,15 @@ $isMainPage = $APPLICATION->GetCurPage(false) === '/';
                             <iconify-icon icon="mdi:eye" width="20.4" height="20.4" noobserver></iconify-icon>
                         </a>
                     </div>
-                    <div class="header__lang">
-						<div class="header__lang-pill">
-							<button class="header__lang-btn" type="button">
-								<span class="header__lang-current">RU</span>
-							</button>
-					
-							<div class="header__lang-dropdown">
-								<a href="#" class="header__lang-option language__img"
-								   data-lang="ru" data-google-lang="ru">RU</a>
-					
-								<a href="#" class="header__lang-option language__img"
-								   data-lang="en" data-google-lang="en">EN</a>
-					
-								<a href="#" class="header__lang-option language__img"
-								   data-lang="be" data-google-lang="be">BE</a>
-							</div>
-						</div>
-					</div>
+                    <div class="language-switcher notranslate" translate="no">
+                        <button class="language-switcher__current" type="button" aria-expanded="false"
+                                aria-controls="site-language-options" aria-label="Язык / Language: RU">RU</button>
+                        <div class="language-switcher__options" id="site-language-options" hidden>
+                            <button type="button" data-google-lang="ru" lang="ru" aria-label="Русский" hidden>RU</button>
+                            <button type="button" data-google-lang="en" lang="en" aria-label="English">EN</button>
+                            <button type="button" data-google-lang="be" lang="be" aria-label="Беларуская">BE</button>
+                        </div>
+                    </div>
                 </div>
                 <?php
                 $APPLICATION->IncludeComponent(
