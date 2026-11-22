@@ -30,6 +30,12 @@
             <excludedPath path="/site_bo" />
             <excludedPath path="/site_55" />
             <excludedPath path="/phpMyAdmin-5.2.1-all-languages-9b74c9897bac770ffc029102a200c5de" />
+            <excludedPath path="/t-81def17c-38a2-4761-a706-4e60d45f4664" />
+            <excludedPath path="/en" />
+            <excludedPath path="/psy2" />
+            <excludedPath path="/psy" />
+            <excludedPath path="/BXTEMP-2026-11-21" />
+            <excludedPath path="/BXTEMP-2026-11-22" />
           </excludedPaths>
         </serverdata>
       </paths>

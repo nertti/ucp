@@ -57,8 +57,15 @@ $aMenuLinks = Array(
 		"" 
 	),
 	Array(
+		"Политика по использованию технологий и инструментов искусственного интеллекта", 
+		"https://ucp.by/university/politika-po-ispolzovaniyu-tekhnologiy-i-instrumentov-iskusstvennogo-intellekta/", 
+		Array(), 
+		Array(), 
+		"" 
+	),
+	Array(
 		"Вакансии", 
-		"/university/vakansii/", 
+		"https://gsz.gov.by/directory/business-entity/200703/detail/public/", 
 		Array(), 
 		Array(), 
 		"" 

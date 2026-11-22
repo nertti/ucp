@@ -1,2 +1,14 @@
 <?
+$PERM["news.tar.gz"]["2"]="D";
+$PERM["news.tar.gz"]["14"]="D";
+$PERM["news.tar.gz"]["9"]="D";
+$PERM["news.tar.gz"]["6"]="D";
+$PERM["news.tar.gz"]["10"]="D";
+$PERM["news.tar.gz"]["11"]="D";
+$PERM["news.tar.gz"]["12"]="D";
+$PERM["news.tar.gz"]["13"]="D";
+$PERM["news.tar.gz"]["15"]="D";
+$PERM["news.tar.gz"]["16"]="D";
+$PERM["news.tar.gz"]["17"]="D";
+$PERM["news.tar.gz"]["*"]="D";
 ?>

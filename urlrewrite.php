@@ -392,7 +392,7 @@ $arUrlRewrite=array (
     'PATH' => '/new/news/index.php',
     'SORT' => 100,
   ),
-  89 => 
+  91 => 
   array (
     'CONDITION' => '#^/services/#',
     'RULE' => '',

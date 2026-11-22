@@ -4,7 +4,6 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
-/** @var array $arParams */
 /** @var array $arResult */
 /** @var CBitrixComponentTemplate $this */
 $this->setFrameMode(false);
@@ -14,64 +13,73 @@ $escapeXml = static fn ($value): string => htmlspecialchars(
     ENT_XML1 | ENT_QUOTES | ENT_SUBSTITUTE | ENT_DISALLOWED,
     SITE_CHARSET
 );
-// rss.out already HTML-escapes its item fields.
 $escapeItem = static fn ($value): string => $escapeXml(htmlspecialcharsback((string) $value));
+$plainText = static function (string $html): string {
+    $html = preg_replace('~</?(?:br|p|div|li|h[1-6])\b[^>]*>~i', ' ', $html) ?? $html;
+    $text = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, SITE_CHARSET);
+
+    return trim(preg_replace('/[\s\p{Z}]+/u', ' ', $text) ?? $text);
+};
 
 $serverName = $arResult['~SERVER_NAME'] ?: $arResult['SERVER_NAME'];
-$siteUrl = CHTTP::URN2URI('', $serverName);
-$withYandex = $arParams['YANDEX'];
-$picture = $arResult['PICTURE'];
+$siteUrl = CHTTP::URN2URI('/', $serverName);
+$feedUrl = CHTTP::URN2URI('/rss/', $serverName);
+$logoUrl = CHTTP::URN2URI('/rss/logo.png', $serverName);
+$title = 'RSS УГЗ МЧС Беларуси';
+$channelDescription = $plainText((string) $arResult['~DESCRIPTION']) ?: 'Новости Университета гражданской защиты МЧС Беларуси';
+$latestPubDate = $arResult['ITEMS'][0]['pubDate'] ?? '';
 
 echo '<?xml version="1.0" encoding="' . SITE_CHARSET . '"?>' . "\n";
 ?>
-<rss version="2.0"<?php if ($withYandex): ?> xmlns:yandex="<?= $escapeXml($arResult['PROTOCOL'] . 'news.yandex.ru') ?>"<?php endif; ?>>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
 <channel>
-    <title><?= $escapeXml($arResult['~NAME']) ?></title>
+    <atom:link href="<?= $escapeXml($feedUrl) ?>" rel="self" type="application/rss+xml"/>
     <link><?= $escapeXml($siteUrl) ?></link>
-    <description><?= $escapeXml($arResult['~DESCRIPTION']) ?></description>
+    <title><?= $escapeXml($title) ?></title>
+    <language>ru-ru</language>
+    <description><?= $escapeXml($channelDescription) ?></description>
+    <copyright>© Университет гражданской защиты МЧС Беларуси, <?= date('Y') ?></copyright>
+    <category>Новости</category>
+    <?php if ($latestPubDate !== ''): ?>
+        <pubDate><?= $escapeItem($latestPubDate) ?></pubDate>
+    <?php endif; ?>
     <lastBuildDate><?= date(DATE_RSS) ?></lastBuildDate>
     <ttl><?= (int) $arResult['RSS_TTL'] ?></ttl>
-    <?php if (is_array($picture)): ?>
-        <?php $imageUrl = CHTTP::URN2URI($picture['SRC'], $serverName); ?>
-        <?php if ($withYandex): ?>
-            <yandex:logo><?= $escapeXml($imageUrl) ?></yandex:logo>
-            <?php
-            $squareSize = min((int) $picture['WIDTH'], (int) $picture['HEIGHT']);
-            $squarePicture = $squareSize > 0 ? CFile::ResizeImageGet(
-                $picture,
-                ['width' => $squareSize, 'height' => $squareSize],
-                BX_RESIZE_IMAGE_EXACT
-            ) : false;
-            ?>
-            <?php if ($squarePicture): ?>
-                <yandex:logo type="square"><?= $escapeXml(CHTTP::URN2URI($squarePicture['src'], $serverName)) ?></yandex:logo>
-            <?php endif; ?>
-        <?php else: ?>
-            <image>
-                <title><?= $escapeXml($arResult['~NAME']) ?></title>
-                <url><?= $escapeXml($imageUrl) ?></url>
-                <link><?= $escapeXml($siteUrl) ?></link>
-                <width><?= (int) $picture['WIDTH'] ?></width>
-                <height><?= (int) $picture['HEIGHT'] ?></height>
-            </image>
-        <?php endif; ?>
-    <?php endif; ?>
+    <image>
+        <url><?= $escapeXml($logoUrl) ?></url>
+        <title><?= $escapeXml($title) ?></title>
+        <link><?= $escapeXml($siteUrl) ?></link>
+        <height>114</height>
+        <width>114</width>
+    </image>
     <?php foreach ($arResult['ITEMS'] as $item): ?>
-        <?php $description = trim($item['description']) !== '' ? $item['description'] : ($item['full-text'] ?? ''); ?>
+        <?php
+        $description = $plainText(htmlspecialcharsback($item['description']));
+        if ($description === '') {
+            $description = $plainText($item['ELEMENT']['DETAIL_TEXT'] ?? '');
+        }
+        $link = $escapeItem($item['link']);
+        $photo = null;
+        foreach (['arr_PREVIEW_PICTURE', 'arr_DETAIL_PICTURE'] as $field) {
+            $picture = $item['ELEMENT'][$field] ?? null;
+            if (!empty($picture['SRC'])
+                && (int) ($picture['FILE_SIZE'] ?? 0) > 0
+                && stripos($picture['CONTENT_TYPE'] ?? '', 'image/') === 0) {
+                $photo = $picture;
+                break;
+            }
+        }
+        ?>
         <item>
             <title><?= $escapeItem($item['title']) ?></title>
-            <link><?= $escapeItem($item['link']) ?></link>
-            <description><?= $escapeItem($description) ?></description>
-            <?php if (is_array($item['enclosure'])): ?>
-                <enclosure url="<?= $escapeItem($item['enclosure']['url']) ?>" length="<?= $escapeItem($item['enclosure']['length']) ?>" type="<?= $escapeItem($item['enclosure']['type']) ?>"/>
-            <?php endif; ?>
-            <?php if ($item['category'] !== ''): ?>
-                <category><?= $escapeItem($item['category']) ?></category>
-            <?php endif; ?>
-            <?php if ($withYandex): ?>
-                <yandex:full-text><?= $escapeItem($item['full-text']) ?></yandex:full-text>
-            <?php endif; ?>
+            <description><?= $escapeXml($description) ?></description>
+            <guid><?= $link ?></guid>
+            <link><?= $link ?></link>
+            <category><?= $escapeItem(trim($item['category']) ?: 'Новости') ?></category>
             <pubDate><?= $escapeItem($item['pubDate']) ?></pubDate>
+            <?php if ($photo !== null): ?>
+                <enclosure url="<?= $escapeXml(CHTTP::URN2URI($photo['SRC'], $serverName)) ?>" length="<?= (int) $photo['FILE_SIZE'] ?>" type="<?= $escapeXml($photo['CONTENT_TYPE']) ?>"/>
+            <?php endif; ?>
         </item>
     <?php endforeach; ?>
 </channel>

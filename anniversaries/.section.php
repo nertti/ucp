@@ -1,6 +1,0 @@
-<?
-$sSectionName = "Юбиляры";
-$arDirProperties = Array(
-
-);
-?>
