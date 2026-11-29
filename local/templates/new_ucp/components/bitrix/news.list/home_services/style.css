@@ -1,0 +1,379 @@
+.home-services-title {
+    align-items: center;
+    margin-block-end: 18px;
+}
+
+.home-services-title .title-two {
+    color: #10254a;
+}
+
+.home-service-directions {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.home-service-direction {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    min-height: 164px;
+    height: 100%;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 20px 51px 20px 22px;
+    overflow: hidden;
+    border-radius: 9px;
+    background: #292e36;
+    color: #fff;
+    box-shadow: 0 2px 8px rgb(13 38 96 / 15%);
+}
+
+.home-service-direction:focus-visible {
+    box-shadow: 0 0 0 2px #1959ba, 0 4px 12px rgb(13 38 96 / 19%);
+}
+
+.home-service-direction__image {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.home-service-direction__icon,
+.home-service-direction__title,
+.home-service-direction__arrow {
+    filter: drop-shadow(0 1px 3px rgb(10 18 32 / 85%));
+}
+
+.home-service-direction__title {
+    overflow-wrap: anywhere;
+    font: 600 16px/1.3 Montserrat-Bold, Montserrat, sans-serif;
+}
+
+.home-service-direction__arrow {
+    position: absolute;
+    right: 16px;
+    bottom: 18px;
+    display: grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
+    border: 1px solid rgb(255 255 255 / 62%);
+    border-radius: 50%;
+}
+
+.home-service-direction--all {
+    justify-content: flex-end;
+    background: #e3edf9;
+    color: #0d2660;
+}
+
+.home-service-direction--all .home-service-direction__title,
+.home-service-direction--all .home-service-direction__arrow {
+    filter: none;
+}
+
+.home-service-direction--all .home-service-direction__arrow {
+    border-color: #0d2660;
+    background: #0d2660;
+    color: #fff;
+}
+
+.home-popular-services {
+    position: relative;
+    margin-top: 38px;
+}
+
+.home-popular-services__controls:not([hidden]) {
+    display: flex;
+    flex-shrink: 0;
+    gap: 8px;
+}
+
+.home-popular-services__controls button {
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border-radius: 10px;
+    background: #fff;
+    color: #0d2660;
+    box-shadow: 0 3px 10px rgb(13 38 96 / 12%);
+}
+
+.home-popular-services__controls button:hover:not(:disabled),
+.home-popular-services__controls button:focus-visible {
+    background: #0d2660;
+    color: #fff;
+}
+
+.home-popular-services__controls button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.home-popular-services__track {
+    --visible-service-cards: 5;
+    --home-service-gap: 12px;
+    display: grid;
+    grid-auto-columns: calc((100% + var(--home-service-gap)) / var(--visible-service-cards) - var(--home-service-gap));
+    grid-auto-flow: column;
+    gap: var(--home-service-gap);
+    padding: 3px 2px 10px;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 2px;
+}
+
+.home-popular-services__track[data-carousel-ready] {
+    scrollbar-width: none;
+}
+
+.home-service-card {
+    position: relative;
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    overflow: hidden;
+    scroll-snap-align: start;
+    border-radius: 8px;
+    background: #fff;
+    color: #112649;
+    box-shadow: 0 2px 7px rgb(13 38 96 / 10%);
+}
+
+.home-service-card__cover {
+    position: relative;
+    aspect-ratio: 1.74;
+    overflow: hidden;
+    background: #e3edf9;
+}
+
+.home-service-card__cover > img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.home-service-card__icon {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    display: grid;
+    width: 42px;
+    height: 42px;
+    place-items: center;
+    border-radius: 8px;
+    background: rgb(11 32 65 / 85%);
+    color: #fff;
+}
+
+.home-service-card__content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px 16px 16px;
+}
+
+.home-service-card__title {
+    font: 600 17px/1.25 Montserrat-Bold, Montserrat, sans-serif;
+}
+
+.home-service-card__title,
+.home-service-card__description {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    overflow-wrap: anywhere;
+}
+
+.home-service-card__title {
+    -webkit-line-clamp: 3;
+}
+
+.home-service-card__link::after {
+    position: absolute;
+    z-index: 1;
+    inset: 0;
+    content: '';
+}
+
+.home-service-card__description {
+    color: #536680;
+    font: 400 14px/1.35 Montserrat, sans-serif;
+    -webkit-line-clamp: 4;
+}
+
+.home-service-card__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.home-service-card__tags li {
+    padding: 4px 8px;
+    border-radius: 5px;
+    background: #eef2f7;
+    color: #536680;
+    font: 400 12px/1.3 Montserrat, sans-serif;
+    overflow-wrap: anywhere;
+}
+
+.home-service-card__actions {
+    display: flex;
+    width: 100%;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 4px;
+}
+
+.home-service-card__button {
+    display: flex;
+    min-height: 38px;
+    flex: 1 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 9px;
+    border-radius: 6px;
+    background: #0647ad;
+    color: #fff;
+    font: 500 12px/1.15 Montserrat-Medium, Montserrat, sans-serif;
+}
+
+.home-service-card__button--secondary {
+    background: #eef2f7;
+    color: #112649;
+}
+
+.home-service-card__button:focus-visible {
+    outline: 2px solid #1959ba;
+    outline-offset: 2px;
+}
+
+.home-service-card__registration {
+    position: relative;
+    z-index: 2;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .home-service-direction__image,
+    .home-service-card__cover > img {
+        transition: transform 0.3s ease;
+    }
+
+    .home-service-direction:hover .home-service-direction__image,
+    .home-service-card:hover .home-service-card__cover > img {
+        transform: scale(1.05);
+    }
+}
+
+@media (min-width: 1680px) {
+    .home-popular-services__controls:not([hidden]) {
+        position: absolute;
+        z-index: 1;
+        top: 13rem;
+        right: -48px;
+        left: -48px;
+        justify-content: space-between;
+        pointer-events: none;
+    }
+
+    .home-popular-services__controls button {
+        pointer-events: auto;
+    }
+}
+
+@media (max-width: 1679px) {
+    .home-popular-services__catalog-link {
+        margin-inline-start: auto;
+    }
+}
+
+@media (max-width: 1250px) {
+    .home-service-directions {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .home-popular-services__track {
+        --visible-service-cards: 4;
+    }
+}
+
+@media (max-width: 980px) {
+    .home-service-directions {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .home-popular-services__track {
+        --visible-service-cards: 3;
+    }
+}
+
+@media (max-width: 740px) {
+    .home-popular-services__track {
+        --visible-service-cards: 2;
+    }
+
+    .home-services-title .home-popular-services__catalog-link {
+        display: none;
+    }
+}
+
+@media (max-width: 670px) {
+    .home-service-directions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .home-service-direction {
+        min-height: 134px;
+        padding: 12px;
+    }
+
+    .home-service-direction__icon .site-icon {
+        width: 34px;
+        height: 34px;
+    }
+
+    .home-service-direction__title {
+        font-size: 14px;
+    }
+
+    .home-service-direction__arrow {
+        top: 12px;
+        right: 12px;
+        bottom: auto;
+        width: 28px;
+        height: 28px;
+    }
+
+    .home-service-direction__arrow .site-icon {
+        width: 16px;
+        height: 16px;
+    }
+
+    .home-popular-services {
+        margin-top: 28px;
+    }
+
+    .home-popular-services__controls button {
+        width: 34px;
+        height: 34px;
+    }
+}
+
+@media (max-width: 530px) {
+    .home-popular-services__track {
+        --visible-service-cards: 1;
+    }
+}

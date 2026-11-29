@@ -15,10 +15,20 @@ $escapeXml = static fn ($value): string => htmlspecialchars(
 );
 $escapeItem = static fn ($value): string => $escapeXml(htmlspecialcharsback((string) $value));
 $plainText = static function (string $html): string {
-    $html = preg_replace('~</?(?:br|p|div|li|h[1-6])\b[^>]*>~i', ' ', $html) ?? $html;
-    $text = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, SITE_CHARSET);
+    // HTML source line breaks are whitespace. Block tags and <br> mark visible breaks.
+    if (preg_match('~<[a-z][a-z0-9]*\b[^>]*>~i', $html)) {
+        $html = str_replace(["\r\n", "\r", "\n"], ' ', $html);
+    }
 
-    return trim(preg_replace('/[\s\p{Z}]+/u', ' ', $text) ?? $text);
+    $html = preg_replace(
+        ['~</?(?:p|div|h[1-6]|blockquote|ul|ol)\b[^>]*>~i', '~<br\b[^>]*>|</li\s*>~i'],
+        ["\n\n", "\n"],
+        $html
+    ) ?? $html;
+    $text = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, SITE_CHARSET);
+    $text = preg_replace(['/\h+/u', '/ *\R */u', '/\n{3,}/'], [' ', "\n", "\n\n"], $text) ?? $text;
+
+    return trim($text);
 };
 
 $serverName = $arResult['~SERVER_NAME'] ?: $arResult['SERVER_NAME'];

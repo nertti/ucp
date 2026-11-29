@@ -6,6 +6,21 @@ document.addEventListener('DOMContentLoaded', function () {
         return;
     }
 
+    if (window.location.hash === '#popup') {
+        window.addEventListener('load', () => {
+            window.requestAnimationFrame(() => {
+                const registration = document.querySelector('[data-popup="#popup"]');
+                const popup = window.flsPopup;
+                if (!registration || !popup || popup.isOpen || window.location.hash !== '#popup') {
+                    return;
+                }
+
+                window.history.replaceState(window.history.state, '', window.location.pathname + window.location.search);
+                registration.click();
+            });
+        }, { once: true });
+    }
+
     forms.forEach(function (form) {
 
         const popup = form.closest('.popup');
