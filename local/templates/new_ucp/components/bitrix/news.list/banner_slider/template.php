@@ -61,23 +61,13 @@
                                     loop
                                     muted
                                     preload="none"
+                                    disablepictureinpicture
                             ></video>
                         </div>
                         <div class="preview-slider-logo-wrapper">
                             <div class="home__container">
                                 <?= ucpResponsiveImage($image, [480, 960, 1440], '(max-width: 768px) 94vw, 1200px', $arItem['NAME'],
                                     ['class' => 'preview-slider-logo'], !$firstSlide) ?>
-                                <button class="preview-slider-video-play" type="button" data-hero-play>
-                                    <?= ucpSiteIcon('lucide:play', '20', '20') ?>
-                                    <span>Воспроизвести видео</span>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="preview-slider-video-mute-wrapper">
-                            <div class="home__container">
-                                <button class="preview-slider-video-mute" type="button" aria-label="Включить звук" data-hero-sound hidden>
-                                    <?= ucpSiteIcon('mdi:mute', '24', '24') ?>
-                                </button>
                             </div>
                         </div>
                     <?php elseif ($backgroundImage): ?>
