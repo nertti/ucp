@@ -13,6 +13,16 @@ if (!Loader::includeModule('iblock')) {
     die();
 }
 
+if (($_GET['scope'] ?? '') === 'catalog') {
+    require $_SERVER['DOCUMENT_ROOT'] . '/include/services/catalog.php';
+    $catalog = new UcpServicesCatalog(79, '/services/#ELEMENT_CODE#/');
+    $view = $catalog->view($_GET);
+    header('Content-Type: text/html; charset=UTF-8');
+    header('Cache-Control: private, no-store');
+    require $_SERVER['DOCUMENT_ROOT'] . '/local/templates/new_ucp/components/bitrix/news/services/catalog-fragment.php';
+    return;
+}
+
 if (($_POST['scope'] ?? '') === 'home') {
     $sectionId = filter_input(INPUT_POST, 'section', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
     if (!$sectionId) {
