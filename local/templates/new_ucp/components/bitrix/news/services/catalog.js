@@ -5,13 +5,21 @@ document.addEventListener('DOMContentLoaded', () => {
     const form = catalog.querySelector('#service-catalog-search');
     const search = form.querySelector('[data-catalog-search]');
     const sideSearch = catalog.querySelector('[data-catalog-side-search]');
-    const sort = form.querySelector('[data-catalog-sort]');
+    const sortField = form.querySelector('.catalog-sort-field');
+    const sort = sortField.querySelector('[data-catalog-sort]');
     const status = catalog.querySelector('[data-catalog-status]');
     const clear = form.querySelector('[data-catalog-clear]');
     const sidebarLinks = [...catalog.querySelectorAll('[data-catalog-section]')];
     const mobileMenu = catalog.querySelector('#service-catalog-menu');
     const menuButton = catalog.querySelector('[aria-controls="service-catalog-menu"]');
+    const categoryButton = catalog.querySelector('[aria-controls="service-catalog-categories"]');
+    const categoryDialog = catalog.querySelector('#service-catalog-categories');
+    const categoryFields = categoryDialog.querySelector('[data-catalog-category-fields]');
+    const categoryApply = categoryDialog.querySelector('[data-catalog-category-show]');
+    const categoryError = categoryDialog.querySelector('[data-catalog-category-error]');
+    const mobileLayout = matchMedia('(max-width: 950px)');
     let fragment = catalog.querySelector('[data-catalog-fragment]');
+    let fields = fragment.querySelector('[data-catalog-fields]');
     let request;
     let searchTimer;
 
@@ -46,11 +54,29 @@ document.addEventListener('DOMContentLoaded', () => {
         sideSearch.closest('.page__sidebar-search').classList.toggle('has-value', Boolean(search.value));
         clear.hidden = !search.value;
         sort.value = url.searchParams.get('sort') || 'popular';
+        const filterCount = fragment.dataset.path.split(',').filter(Boolean).length
+            + ['form', 'city', 'tag', 'institute'].filter(key => url.searchParams.has(key)).length;
+        const filterLabel = filterCount ? `Фильтр (${filterCount})` : 'Фильтр';
+        menuButton.querySelector('[data-catalog-filter-label]').textContent = filterLabel;
+        menuButton.setAttribute('aria-label', filterLabel);
+    }
+
+    function placeFields() {
+        if (mobileLayout.matches) {
+            if (sortField.parentElement !== categoryDialog) categoryFields.before(sortField);
+            if (fields.parentElement !== categoryFields) categoryFields.replaceChildren(fields);
+        } else {
+            if (categoryDialog.open) categoryDialog.close();
+            if (mobileMenu.classList.contains('_active')) mobileMenu.querySelector('.filter-close').click();
+            if (sortField.parentElement !== form) form.append(sortField);
+            if (fields.parentElement !== fragment) fragment.insertBefore(fields, fragment.querySelector('[data-catalog-results]'));
+            categoryFields.replaceChildren();
+        }
     }
 
     function showResults(focus = false) {
         const results = fragment.querySelector('[data-catalog-results]');
-        if (focus) results.querySelector('[data-catalog-count]').focus({ preventScroll: true });
+        if (focus) results.focus({ preventScroll: true });
         results.scrollIntoView({ block: 'start' });
     }
 
@@ -63,6 +89,8 @@ document.addEventListener('DOMContentLoaded', () => {
         endpoint.search = url.search;
         endpoint.searchParams.set('scope', 'catalog');
         fragment.setAttribute('aria-busy', 'true');
+        categoryApply.disabled = true;
+        categoryError.hidden = true;
         status.classList.remove('has-error');
         status.textContent = '';
 
@@ -76,9 +104,11 @@ document.addEventListener('DOMContentLoaded', () => {
             if (controller.signal.aborted) return;
 
             const focused = document.activeElement;
-            const restoreFocus = fragment.contains(focused);
+            const restoreFocus = fragment.contains(focused) || fields.contains(focused);
             fragment.replaceWith(next);
             fragment = next;
+            fields = fragment.querySelector('[data-catalog-fields]');
+            placeFields();
             const canonical = catalogUrl();
             updateInputs(canonical);
             updateSidebar();
@@ -93,7 +123,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 showResults(options.sidebar || restoreFocus);
             } else if (restoreFocus && options.focusSelector) {
-                const target = fragment.querySelector(options.focusSelector) || fragment.querySelector('[data-catalog-link="reset"]');
+                const target = catalog.querySelector(options.focusSelector) || fragment.querySelector('[data-catalog-link="reset"]');
                 target.focus({ preventScroll: true });
             }
             if (options.branch) {
@@ -104,16 +134,24 @@ document.addEventListener('DOMContentLoaded', () => {
                     branch.scrollIntoView({ block: 'start' });
                 }
             }
-            if (options.filter && fragment.querySelector('[data-catalog-results]').getBoundingClientRect().top > innerHeight - 140) {
-                fragment.querySelector('[data-catalog-fields]').scrollIntoView({ block: 'start' });
+            if (options.filter && !categoryDialog.open
+                && fragment.querySelector('[data-catalog-results]').getBoundingClientRect().top > innerHeight - 140) {
+                fields.scrollIntoView({ block: 'start' });
             }
         } catch (error) {
             if (controller.signal.aborted) return;
             updateInputs(catalogUrl());
             status.classList.add('has-error');
             status.textContent = 'Не удалось обновить каталог. Повторите действие.';
+            if (categoryDialog.open) {
+                categoryError.textContent = status.textContent;
+                categoryError.hidden = false;
+            }
         } finally {
-            if (request === controller) fragment.removeAttribute('aria-busy');
+            if (request === controller) {
+                fragment.removeAttribute('aria-busy');
+                categoryApply.disabled = false;
+            }
         }
     }
 
@@ -162,6 +200,22 @@ document.addEventListener('DOMContentLoaded', () => {
         search.focus();
         applySearch(searchStarted ? 'replace' : 'push');
     });
+
+    mobileLayout.addEventListener('change', placeFields);
+    categoryButton.addEventListener('click', () => {
+        categoryDialog.returnValue = '';
+        categoryDialog.showModal();
+    });
+    categoryDialog.querySelector('[data-catalog-category-close]').addEventListener('click', () => categoryDialog.close());
+    categoryApply.addEventListener('click', () => categoryDialog.close('results'));
+    categoryDialog.querySelector('[data-catalog-category-reset]').addEventListener('click', () => {
+        searchStarted = false;
+        refresh(catalogUrl('/services/'));
+    });
+    categoryDialog.addEventListener('close', () => {
+        if (categoryDialog.returnValue === 'results') showResults(true);
+    });
+    mobileMenu.querySelector('[data-catalog-show]').addEventListener('click', () => requestAnimationFrame(() => showResults(true)));
 
     catalog.addEventListener('click', event => {
         const link = event.target.closest('[data-catalog-link], [data-catalog-section], [data-catalog-page], [data-catalog-jump]');
@@ -220,4 +274,5 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     updateInputs(initial);
     updateSidebar();
+    placeFields();
 });

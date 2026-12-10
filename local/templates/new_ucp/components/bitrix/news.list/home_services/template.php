@@ -77,7 +77,7 @@ $assetPath = $templateFolder . '/assets/';
                     $name = trim($item['~NAME'] ?? $item['NAME']);
                     $direction = $item['HOME_DIRECTION'];
                     $iconName = $direction['TILE_DESIGN'][1] ?? 'lucide:briefcase-business';
-                    $canRegister = ($item['PROPERTIES']['REQUEST']['VALUE_XML_ID'] ?? '') === 'Y';
+                    $formButton = UcpServiceForm::buttonLabel($item['PROPERTIES']);
                     if (strtolower($direction['CODE'] ?? '') === 'ispytatelnaya-deyatelnost') {
                         $iconName = 'famicons:flask-outline';
                     }
@@ -105,15 +105,15 @@ $assetPath = $templateFolder . '/assets/';
                                 </ul>
                             <?php endif; ?>
                             <div class="home-service-card__actions">
-                                <?php if ($canRegister): ?>
-                                    <a class="home-service-card__button home-service-card__registration"
-                                       href="<?= htmlspecialcharsbx($url . '#popup') ?>"
-                                       aria-label="<?= htmlspecialcharsbx('Записаться на услугу «' . $name . '»') ?>">
+                                <?php if ($formButton !== ''): ?>
+                                    <button type="button" class="home-service-card__button home-service-card__registration"
+                                            data-service-form="<?= (int)$item['ID'] ?>" aria-haspopup="dialog"
+                                            aria-label="<?= htmlspecialcharsbx($formButton . ' — ' . $name) ?>">
                                         <?= ucpSiteIcon('lsicon:calendar-outline', '19', '19') ?>
-                                        <span>Записаться</span>
-                                    </a>
+                                        <span><?= htmlspecialcharsbx($formButton) ?></span>
+                                    </button>
                                 <?php endif; ?>
-                                <a class="home-service-card__button home-service-card__link<?= $canRegister ? ' home-service-card__button--secondary' : '' ?>"
+                                <a class="home-service-card__button home-service-card__link<?= $formButton !== '' ? ' home-service-card__button--secondary' : '' ?>"
                                    href="<?= htmlspecialcharsbx($url) ?>"
                                    aria-label="<?= htmlspecialcharsbx('Подробнее об услуге «' . $name . '»') ?>">
                                     <?= ucpSiteIcon('lucide:external-link', '16', '16') ?>

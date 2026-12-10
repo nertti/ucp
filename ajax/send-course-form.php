@@ -6,336 +6,78 @@ define('NO_AGENT_STATISTIC', 'Y');
 define('DisableEventsCheck', true);
 
 require $_SERVER['DOCUMENT_ROOT'] . '/bitrix/modules/main/include/prolog_before.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/include/services/form.php';
 
-use Bitrix\Main\Loader;
+header('Cache-Control: private, no-store');
 
-header('Content-Type: application/json; charset=UTF-8');
-
-/**
- * Ответ в формате JSON
- */
-$sendJson = static function (array $data): void {
-    echo json_encode($data, JSON_UNESCAPED_UNICODE);
+$respond = static function (int $status, string $message, array $errors = []): never {
+    http_response_code($status);
+    header('Content-Type: application/json; charset=UTF-8');
+    echo json_encode(['success' => $status === 200, 'message' => $message, 'errors' => $errors], JSON_UNESCAPED_UNICODE);
     exit;
 };
 
-/**
- * Проверка метода запроса
- */
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    $sendJson([
-        'success' => false,
-        'message' => 'Некорректный метод запроса.'
-    ]);
+$method = $_SERVER['REQUEST_METHOD'];
+if ($method !== 'GET' && $method !== 'POST') {
+    header('Allow: GET, POST');
+    $respond(405, 'Некорректный метод запроса.');
+}
+if ($method === 'POST' && !check_bitrix_sessid()) {
+    $respond(403, 'Сессия истекла. Закройте форму и откройте её снова.');
+}
+if (!\Bitrix\Main\Loader::includeModule('iblock')) {
+    $respond(503, 'Форма временно недоступна.');
+}
+$id = filter_var(($method === 'GET' ? $_GET : $_POST)['service_id'] ?? null, FILTER_VALIDATE_INT);
+$service = $id ? UcpServiceForm::load($id) : null;
+if (!$service || !$service['ready']) {
+    $respond(404, 'Форма для этой услуги сейчас недоступна.');
 }
 
-/**
- * Подключение инфоблоков
- */
-if (!Loader::includeModule('iblock')) {
-    $sendJson([
-        'success' => false,
-        'message' => 'Не удалось подключить модуль инфоблоков.'
-    ]);
+if ($method === 'GET') {
+    header('Content-Type: text/html; charset=UTF-8');
+    $contacts = UcpServiceForm::contacts();
+    require $_SERVER['DOCUMENT_ROOT'] . '/include/services/form-content.php';
+    return;
 }
 
-/**
- * Получение списка полей формы
- */
-$formFields = $_POST['FORM_FIELDS'] ?? [];
-
-if (!is_array($formFields)) {
-    $formFields = [$formFields];
+$input = is_array($_POST['fields'] ?? null) ? $_POST['fields'] : [];
+$countryCodes = is_array($_POST['phone_codes'] ?? null) ? $_POST['phone_codes'] : [];
+[$values, $errors] = UcpServiceForm::validate($service['fields'], $input, $countryCodes);
+if (($_POST['consent'] ?? null) !== 'Y') {
+    $errors['consent'] = 'Подтвердите согласие на обработку персональных данных.';
+}
+if (!$values && !$errors) {
+    $respond(422, 'Заполните хотя бы одно поле заявки.');
+}
+if ($errors) {
+    $respond(422, 'Проверьте поля заявки.', $errors);
+}
+if ($service['recipients'] === '') {
+    $respond(503, 'Отправка заявок на эту услугу временно недоступна.');
+}
+$template = CEventMessage::GetList('id', 'asc', [
+    'TYPE_ID' => UcpServiceForm::EVENT, 'SITE_ID' => SITE_ID, 'ACTIVE' => 'Y',
+])->Fetch();
+if (!$template) {
+    $respond(503, 'Отправка заявок на эту услугу временно недоступна.');
 }
 
-$formFields = array_map(
-    static fn($value): string => trim((string)$value),
-    $formFields
-);
-
-/**
- * Разрешённые поля формы
- */
-$availableFields = [
-    'NAME',
-    'PHONE',
-    'EMAIL',
-    'ADDRESS',
-    'ORGANIZATION',
-    'ORGANIZATION_ADDRESS',
-    'ENTERPRISE',
-    'POSITION',
-    'CATEGORY',
-];
-
-/**
- * Оставляем только разрешённые поля
- */
-$formFields = array_values(
-    array_intersect($formFields, $availableFields)
-);
-
-/**
- * Проверка наличия поля в форме
- */
-$hasField = static function (string $xmlId) use ($formFields): bool {
-    return in_array($xmlId, $formFields, true);
-};
-
-/**
- * Получение данных формы
- */
-$serviceName = trim((string)($_POST['SERVICE_NAME'] ?? ''));
-$emailTo = trim((string)($_POST['EMAIL_TO'] ?? ''));
-
-$name = trim((string)($_POST['name'] ?? ''));
-$phone = trim((string)($_POST['phone'] ?? ''));
-$email = trim((string)($_POST['email'] ?? ''));
-
-$address = trim((string)($_POST['address'] ?? ''));
-
-$organization = trim((string)($_POST['organization'] ?? ''));
-
-$organizationAddress = trim(
-    (string)($_POST['organization_address'] ?? '')
-);
-
-$enterprise = trim((string)($_POST['enterprise'] ?? ''));
-$position = trim((string)($_POST['position'] ?? ''));
-
-$category = trim(
-    (string)($_POST['form_dropdown_category'] ?? '')
-);
-
-/**
- * Валидация
- */
-$errors = [];
-
-/**
- * ФИО
- */
-if ($hasField('NAME') && $name === '') {
-    $errors[] = 'Укажите ФИО.';
+$rows = '';
+foreach ($values as $code => $value) {
+    $rows .= '<tr><th align="left" valign="top">' . htmlspecialcharsbx($service['fields'][$code]['label'])
+        . '</th><td>' . nl2br(htmlspecialcharsbx($value)) . '</td></tr>';
 }
-
-/**
- * Телефон
- */
-if ($hasField('PHONE') && $phone === '') {
-    $errors[] = 'Укажите телефон.';
-}
-
-/**
- * Email
- */
-if ($hasField('EMAIL')) {
-    if ($email === '') {
-        $errors[] = 'Укажите электронную почту.';
-    } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $errors[] = 'Укажите корректный адрес электронной почты.';
-    }
-}
-
-/**
- * Образование
- */
-if ($hasField('ENTERPRISE') && $enterprise === '') {
-    $errors[] = 'Выберите образование.';
-}
-
-/**
- * Категория
- */
-if ($hasField('CATEGORY') && $category === '') {
-    $errors[] = 'Выберите категорию слушателя.';
-}
-
-/**
- * Проверка получателя
- */
-if (
-    $emailTo === ''
-    || !filter_var($emailTo, FILTER_VALIDATE_EMAIL)
-) {
-    $errors[] = 'Не указан корректный получатель письма.';
-}
-
-/**
- * Возвращаем ошибки
- */
-if (!empty($errors)) {
-    $sendJson([
-        'success' => false,
-        'message' => implode(' ', $errors)
-    ]);
-}
-
-/**
- * Расшифровка образования
- */
-$enterpriseList = [
-    'Высшее' => 'Высшее образование',
-    'Среднее специальное' => 'Среднее специальное (техникум, колледж)',
-    'Профессионально-техническое' => 'Профессионально-техническое',
-    'Среднее' => 'Среднее',
-];
-
-$enterpriseName = $enterpriseList[$enterprise] ?? $enterprise;
-
-/**
- * Экранирование HTML
- */
-$htmlEscape = static function ($value): string {
-    return htmlspecialchars(
-        (string)$value,
-        ENT_QUOTES | ENT_SUBSTITUTE,
-        'UTF-8'
-    );
-};
-
-/**
- * Формирование HTML строки письма.
- *
- * Пустые поля не отображаются.
- * Учитывается также наличие поля в форме.
- */
-$makeMailField = static function (
-    string $xmlId,
-    string $label,
-    $value,
-    bool $last = false
-) use ($hasField, $htmlEscape): string {
-
-    if (!$hasField($xmlId)) {
-        return '';
-    }
-
-    $value = trim((string)$value);
-
-    if ($value === '') {
-        return '';
-    }
-
-    $border = $last
-        ? ''
-        : 'border-bottom:1px solid #e5e8ed;';
-
-    return '
-        <tr>
-            <td style="padding:14px 0;' . $border . '">
-                <div style="font-size:12px; line-height:18px; color:#737b8c; margin-bottom:4px;">
-                    ' . $htmlEscape($label) . '
-                </div>
-                <div style="font-size:15px; line-height:22px; color:#2b2f33; overflow-wrap:anywhere;">
-                    ' . nl2br($htmlEscape($value)) . '
-                </div>
-            </td>
-        </tr>
-    ';
-};
-
-/**
- * Формирование динамического блока.
- *
- * Поля выводятся только тогда, когда:
- * 1. Поле разрешено для формы.
- * 2. Значение не пустое.
- */
-$mailFieldsHtml = '';
-
-$mailFieldsHtml .= $makeMailField('NAME', 'ФИО', $name);
-$mailFieldsHtml .= $makeMailField('PHONE', 'Телефон', $phone);
-$mailFieldsHtml .= $makeMailField('EMAIL', 'Email', $email);
-$mailFieldsHtml .= $makeMailField('ADDRESS', 'Адрес', $address);
-
-$mailFieldsHtml .= $makeMailField(
-    'ORGANIZATION',
-    'Организация',
-    $organization
-);
-
-$mailFieldsHtml .= $makeMailField(
-    'ORGANIZATION_ADDRESS',
-    'Адрес организации',
-    $organizationAddress
-);
-
-$mailFieldsHtml .= $makeMailField(
-    'ENTERPRISE',
-    'Образование',
-    $enterpriseName
-);
-
-$mailFieldsHtml .= $makeMailField(
-    'POSITION',
-    'Должность',
-    $position
-);
-
-$mailFieldsHtml .= $makeMailField(
-    'CATEGORY',
-    'Категория слушателя',
-    $category,
-    true
-);
-
-/**
- * Поля почтового события
- */
-$arFields = [
-    'EMAIL_TO' => $emailTo,
-
-    'NAME' => $name,
-    'PHONE' => $phone,
-    'EMAIL' => $email,
-
-    'ADDRESS' => $address,
-
-    'ORGANIZATION' => $organization,
-    'ORGANIZATION_ADDRESS' => $organizationAddress,
-
-    'ENTERPRISE' => $enterpriseName,
-    'POSITION' => $position,
-
-    'CATEGORY' => $category,
-
-    'SERVICE_NAME' => $serviceName,
-
+$eventId = CEvent::Send(UcpServiceForm::EVENT, SITE_ID, [
+    'EMAIL_TO' => $service['recipients'],
+    'SERVICE_ID' => $service['id'],
+    'SERVICE_NAME' => htmlspecialcharsbx($service['name']),
+    'PURPOSE' => htmlspecialcharsbx($service['purpose']),
+    'MAIL_FIELDS_HTML' => $rows,
     'DATE' => date('d.m.Y H:i:s'),
+], 'N', (int)$template['ID']);
 
-    /**
-     * Готовый HTML динамических полей.
-     */
-    'MAIL_FIELDS_HTML' => $mailFieldsHtml,
-];
-
-/**
- * Отправка почтового события
- */
-$eventId = CEvent::Send(
-    'SEND_SERVICE_MAIL',
-    SITE_ID,
-    $arFields
-);
-
-/**
- * Проверяем результат отправки в очередь Битрикс.
- *
- * CEvent::Send() не гарантирует фактическую доставку письма:
- * письмо может быть поставлено в очередь на отправку.
- */
 if (!$eventId) {
-    $sendJson([
-        'success' => false,
-        'message' => 'Не удалось отправить заявку. Попробуйте ещё раз.'
-    ]);
+    $respond(503, 'Не удалось отправить заявку. Попробуйте ещё раз.');
 }
-
-/**
- * Успешный результат
- */
-$sendJson([
-    'success' => true,
-    'message' => 'Заявка успешно отправлена!'
-]);
+$respond(200, 'Ваша заявка принята.');

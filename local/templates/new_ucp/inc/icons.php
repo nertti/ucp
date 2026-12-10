@@ -3,10 +3,13 @@
 function ucpSiteIcon(string $name, string $width = '24', string $height = '24', string $style = ''): string
 {
     static $local = [
+        'akar-icons:book' => true,
+        'akar-icons:circle-check-fill' => true,
         'basil:vk-solid' => true,
         'carbon:phone-filled' => true,
         'fa-brands:telegram-plane' => true,
         'famicons:flask-outline' => true,
+        'fluent:arrow-sort-16-regular' => true,
         'fluent:fax-16-filled' => true,
         'formkit:instagram' => true,
         'hugeicons:stars' => true,
@@ -39,9 +42,11 @@ function ucpSiteIcon(string $name, string $width = '24', string $height = '24', 
         'mdi:youtube' => true,
         'mynaui:lightning' => true,
         'octicon:unmute-16' => true,
+        'reicon:gauge' => true,
         'solar:box-minimalistic-linear' => true,
         'solar:clipboard-check-linear' => true,
         'streamline-plump:graduation-cap' => true,
+        'uix:chat-question' => true,
     ];
     $name = trim($name);
     $size = ' width="' . htmlspecialcharsbx($width) . '" height="' . htmlspecialcharsbx($height) . '"';

@@ -1,0 +1,80 @@
+html:has(.service-request[open]) { overflow: hidden; }
+
+.service-request {
+    width: min(940px, calc(100% - 32px));
+    max-height: calc(100% - 32px);
+    padding: 0;
+    margin: auto;
+    overflow: auto;
+    color: var(--black, #1d2023);
+    background: var(--white, #fff);
+    border: 0;
+    border-radius: 12px;
+}
+
+.service-request::backdrop { background: rgb(13 38 96 / 55%); }
+.service-request-frame { position: relative; }
+.service-request-content { padding: clamp(20px, 4vw, 42px); }
+.service-request-close {
+    position: absolute;
+    z-index: 1;
+    top: 8px;
+    right: 12px;
+    width: 36px;
+    height: 36px;
+    color: var(--blue, #0d2660);
+    font-size: 30px;
+    line-height: 1;
+}
+
+.service-request-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 265px);
+    gap: clamp(20px, 4vw, 42px);
+    line-height: 1.4;
+}
+
+.service-request .title-three { margin-bottom: 8px; overflow-wrap: anywhere; }
+.service-request-address { white-space: pre-line; font-style: normal; color: var(--greyDark, #535658); }
+.service-request-purpose { margin: 14px 0 18px; font-weight: 600; }
+.service-request-form, .service-request-fields, .service-request-field { display: flex; flex-direction: column; }
+.service-request-form, .service-request-fields { gap: 14px; }
+.service-request-field { gap: 5px; }
+.service-request-field label { font-size: 14px; }
+.service-request-field .input {
+    width: 100%;
+    min-width: 0;
+    min-height: 44px;
+    padding: 9px 10px;
+    border: 1px solid var(--greyLight, #e5e5e5);
+    border-radius: 8px;
+    background: var(--white, #fff);
+    color: var(--black, #1d2023);
+    font: inherit;
+}
+.service-request-field textarea { height: auto; resize: vertical; }
+.service-request-phone { display: grid; grid-template-columns: minmax(70px, 88px) minmax(0, 1fr); gap: 8px; }
+.service-request-consent { display: flex; align-items: flex-start; gap: 8px; }
+.service-request-consent input { flex: 0 0 16px; width: 16px; height: 16px; margin-top: 2px; accent-color: var(--blue); }
+.service-request a { color: var(--blueLight, #0c338c); text-decoration: underline; }
+.service-request-message { color: #a83930; font-size: 14px; }
+.service-request-field [aria-invalid="true"] { border-color: #a83930; }
+.service-request-form > button { align-self: flex-start; min-height: 44px; }
+.service-request-form > button:disabled { opacity: .6; cursor: wait; }
+
+.service-request-contacts {
+    align-self: start;
+    padding: 18px;
+    background: var(--lightBlue, #f3f6fa);
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+}
+.service-request-contacts > p { margin: 6px 0 16px; }
+.service-request-contacts dt { margin-top: 14px; font-size: 13px; font-weight: 600; }
+.service-request-contacts dd { margin: 4px 0 0; }
+.service-request :focus-visible { outline: 2px solid var(--blueLight, #0c338c); outline-offset: 2px; }
+
+@media (max-width: 670px) {
+    .service-request-layout { grid-template-columns: minmax(0, 1fr); }
+    .service-request-content { padding-top: 42px; }
+}

@@ -17,6 +17,7 @@ $view = $catalog->view($_GET);
 $assetUrl = $templateFolder;
 Asset::getInstance()->addCss($assetUrl . '/catalog.css');
 Asset::getInstance()->addJs($assetUrl . '/catalog.js');
+UcpServiceForm::addAssets();
 ?>
 
 <main class="page service-catalog" data-service-catalog>
@@ -41,17 +42,28 @@ Asset::getInstance()->addJs($assetUrl . '/catalog.js');
                            value="<?= htmlspecialcharsbx($view['search']) ?>" maxlength="200" data-catalog-search>
                     <button type="button" aria-label="Очистить поиск" data-catalog-clear><iconify-icon icon="lucide:x" aria-hidden="true"></iconify-icon></button>
                 </div>
-                <select class="catalog-select" name="sort" aria-label="Сортировка услуг" data-catalog-sort>
-                    <?php foreach (UcpServicesCatalog::SORTS as $key => $label): ?>
-                        <option value="<?= $key ?>" <?= $key === $view['sort'] ? 'selected' : '' ?>><?= htmlspecialcharsbx($label) ?></option>
-                    <?php endforeach; ?>
-                </select>
+                <label class="catalog-sort-field sort-block">
+                    <span class="sort-block-label">Сортировка услуг</span>
+                    <span class="catalog-sort-control">
+                        <?= ucpSiteIcon('fluent:arrow-sort-16-regular', '20', '20') ?>
+                        <select class="catalog-select" name="sort" form="service-catalog-search"
+                                aria-label="Сортировка услуг" data-catalog-sort>
+                            <?php foreach (UcpServicesCatalog::SORTS as $key => $label): ?>
+                                <option value="<?= $key ?>" <?= $key === $view['sort'] ? 'selected' : '' ?>><?= htmlspecialcharsbx($label) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                    </span>
+                </label>
             </form>
 
             <div class="page__mobile-action">
                 <button type="button" class="button-filter" aria-controls="service-catalog-menu" aria-expanded="false">
-                    <iconify-icon class="icon" icon="lucide:list-tree" aria-hidden="true"></iconify-icon>
-                    <span>Каталог услуг</span>
+                    <iconify-icon class="icon" icon="iconoir:filter" aria-hidden="true"></iconify-icon>
+                    <span data-catalog-filter-label>Фильтр</span>
+                </button>
+                <button type="button" class="category-mobile-button" aria-controls="service-catalog-categories" aria-haspopup="dialog">
+                    <iconify-icon icon="reicon:category" aria-hidden="true"></iconify-icon>
+                    <span>Категории</span>
                 </button>
                 <div class="page__mobile-filter" id="service-catalog-menu">
                     <div class="page__mobile-filter-header">
@@ -62,10 +74,34 @@ Asset::getInstance()->addJs($assetUrl . '/catalog.js');
                     </div>
                     <div class="page__mobile-filter-content">
                         <div class="page__sidebar-content-mobile"></div>
+                        <div class="page__mobile-filter-action">
+                            <button type="button" class="button-result" data-close data-catalog-show>
+                                <span>Показать результат</span>
+                                <?= ucpSiteIcon('lucide:chevron-right', '24', '24') ?>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
+
+        <dialog class="catalog-category" id="service-catalog-categories" aria-labelledby="service-catalog-categories-title">
+            <header class="catalog-category-header">
+                <h2 id="service-catalog-categories-title">Фильтр</h2>
+                <button type="button" data-catalog-category-close aria-label="Закрыть фильтр">
+                    <?= ucpSiteIcon('lucide:x', '24', '24') ?>
+                </button>
+            </header>
+            <div data-catalog-category-fields></div>
+            <p data-catalog-category-error class="catalog-category-error" role="alert" hidden></p>
+            <div class="catalog-category-actions">
+                <button type="button" data-catalog-category-reset>Сбросить</button>
+                <button type="button" data-catalog-category-show>
+                    <span>Показать результат</span>
+                    <?= ucpSiteIcon('lucide:chevron-right', '20', '20') ?>
+                </button>
+            </div>
+        </dialog>
 
         <span class="catalog-status" data-catalog-status role="status"></span>
         <?php require __DIR__ . '/catalog-fragment.php'; ?>

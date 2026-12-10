@@ -33,21 +33,37 @@ $path = $view['path'];
                            data-catalog-link="tile-<?= $id ?>" style="<?= $e($style) ?>"
                            <?= $selected ? 'aria-current="true"' : '' ?>>
                             <span class="services-card-top">
-                                <?php if ($section['iconName'] !== ''): ?>
-                                    <iconify-icon icon="<?= $e($section['iconName']) ?>" class="services-card-top-icon" aria-hidden="true"></iconify-icon>
-                                <?php elseif ($section['icon'] !== ''): ?>
-                                    <img src="<?= $e($section['icon']) ?>" alt="" class="services-card-top-icon">
-                                <?php else: ?>
-                                    <iconify-icon icon="lucide:briefcase-business" class="services-card-top-icon" aria-hidden="true"></iconify-icon>
-                                <?php endif; ?>
-                                <?php if ($selected): ?><iconify-icon icon="akar-icons:circle-check-fill" class="circle-check-fill" aria-hidden="true"></iconify-icon><?php endif; ?>
+                                <span class="services-card-top-icon" aria-hidden="true">
+                                    <?php if ($section['tileIconName'] !== ''): ?>
+                                        <?= ucpSiteIcon($section['tileIconName']) ?>
+                                    <?php elseif ($section['icon'] !== ''): ?>
+                                        <img src="<?= $e($section['icon']) ?>" alt="">
+                                    <?php else: ?>
+                                        <?= ucpSiteIcon('lucide:briefcase-business') ?>
+                                    <?php endif; ?>
+                                </span>
+                                <span class="services-card-check" aria-hidden="true">
+                                    <?php if ($selected): ?><?= ucpSiteIcon('akar-icons:circle-check-fill') ?><?php endif; ?>
+                                </span>
                             </span>
                             <span class="services-card-bottom">
                                 <span><?= $e($name) ?></span>
-                                <iconify-icon icon="lucide:chevron-right" class="chevron-right" aria-hidden="true"></iconify-icon>
+                                <span class="chevron-right"><?= ucpSiteIcon('lucide:chevron-right') ?></span>
                             </span>
                         </a>
                     <?php endforeach; ?>
+                    <?php if (!in_array('Задать вопрос', $view['levels'][0]['options'], true)): ?>
+                        <a class="services-card" href="/contacts/kontakty/" style="--card-bg:#287BB8">
+                            <span class="services-card-top">
+                                <span class="services-card-top-icon"><?= ucpSiteIcon('uix:chat-question') ?></span>
+                                <span class="services-card-check" aria-hidden="true"></span>
+                            </span>
+                            <span class="services-card-bottom">
+                                <span>Задать вопрос</span>
+                                <span class="chevron-right"><?= ucpSiteIcon('lucide:chevron-right') ?></span>
+                            </span>
+                        </a>
+                    <?php endif; ?>
                 </div>
                 <?php foreach (array_slice($view['levels'], 1) as $index => $level):
                     if (!isset($level['parent']) || !$level['options']) {
@@ -79,6 +95,11 @@ $path = $view['path'];
                 <?php endforeach; ?>
             </section>
         <?php endif; ?>
+    </div>
+
+    <div class="catalog-results-header" data-catalog-summary>
+        <h2 class="title-two" data-catalog-count tabindex="-1">Найдено услуг: <?= $view['count'] ?></h2>
+        <a href="/services/" data-catalog-link="reset">Сбросить фильтры</a>
     </div>
 
     <div data-catalog-fields class="services-actions-category">
@@ -113,11 +134,7 @@ $path = $view['path'];
         <?php endforeach; ?>
     </div>
 
-    <div data-catalog-results class="services__list-wrapper" id="services-list">
-        <div class="catalog-results-header">
-            <p data-catalog-count tabindex="-1">Найдено услуг: <?= $view['count'] ?></p>
-            <a href="/services/" data-catalog-link="reset">Сбросить фильтры</a>
-        </div>
+    <div data-catalog-results class="services__list-wrapper" id="services-list" tabindex="-1" aria-label="Список услуг">
         <?php if ($view['tag'] !== '' || $view['institute'] !== ''): ?>
             <ul class="hashtags catalog-active-tags">
                 <?php if ($view['tag'] !== ''): ?>
@@ -129,7 +146,7 @@ $path = $view['path'];
             </ul>
         <?php endif; ?>
         <?php if (!$view['items']): ?>
-            <p class="catalog-empty">По вашему запросу ничего не найдено</p>
+            <p class="catalog-empty">По вашему запросу ничего не найдено. <a href="/services/" data-catalog-link="reset">Сбросить фильтры</a></p>
         <?php else: ?>
             <ul class="services__list">
                 <?php foreach ($view['items'] as $item):
@@ -167,6 +184,23 @@ $path = $view['path'];
                                         <li class="hashtags__item"><a href="<?= $e(UcpServicesCatalog::url($query, ['tag' => $id, 'page' => ''])) ?>" data-catalog-link="tag-<?= $item['id'] ?>-<?= $e($id) ?>">#<?= $e($name) ?></a></li>
                                     <?php endforeach; ?>
                                 </ul>
+                            <?php endif; ?>
+                            <?php if ($item['formButton'] !== '' || $href): ?>
+                                <div class="services__list-item-bottom">
+                                    <?php if ($item['formButton'] !== ''): ?>
+                                        <button type="button" class="button-blue" data-service-form="<?= $item['id'] ?>"
+                                                aria-haspopup="dialog" aria-label="<?= $e($item['formButton'] . ' — ' . $item['name']) ?>">
+                                            <span><?= $e($item['formButton']) ?></span>
+                                            <?= ucpSiteIcon('lsicon:calendar-outline', '18', '18') ?>
+                                        </button>
+                                    <?php endif; ?>
+                                    <?php if ($href): ?>
+                                        <a<?= $href ?> class="button-border" aria-label="<?= $e('Подробнее об услуге «' . $item['name'] . '»') ?>">
+                                            <span>Подробнее</span>
+                                            <?= ucpSiteIcon('lucide:chevron-right', '18', '18') ?>
+                                        </a>
+                                    <?php endif; ?>
+                                </div>
                             <?php endif; ?>
                         </div>
                     </li>

@@ -4,6 +4,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
+require_once __DIR__ . '/form.php';
+
 final class UcpServicesCatalog
 {
     public const PAGE_SIZE = 24;
@@ -74,6 +76,15 @@ final class UcpServicesCatalog
             $iconPath = $this->filePath($row['UF_ICON'] ?? 0);
             preg_match('/\bicon=["\']([a-z0-9-]+:[a-z0-9-]+)["\']/i', $row['UF_ICON_MAIN_1'] ?? '', $icon);
             $defaultIcon = $row['NAME'] === 'Подготовка к проверке знаний' ? 'tabler:clipboard-check' : ($categoryIcons[$row['CODE']] ?? '');
+            $iconName = $icon[1] ?? ($iconPath === '' ? $defaultIcon : '');
+            $tileIconName = match ([$row['CODE'], $iconName]) {
+                ['obrazovatelnye-i-prosvetitelskie-uslugi', ''] => 'streamline-plump:graduation-cap',
+                ['prosvetitelskie-uslugi', ''],
+                ['prosvetitelskie-uslugi', 'streamline-plump:graduation-cap'] => 'akar-icons:book',
+                ['metrologicheskoe-obespechenie-deyatelnosti', ''],
+                ['metrologicheskoe-obespechenie-deyatelnosti', 'lucide:file-badge'] => 'reicon:gauge',
+                default => $iconName,
+            };
             $this->sections[$id] = [
                 'id' => $id,
                 'name' => $row['NAME'],
@@ -82,7 +93,8 @@ final class UcpServicesCatalog
                 'foreground' => $foreground,
                 'background' => $this->filePath($row['UF_CATALOG_BACKGROUND'] ?? 0),
                 'icon' => $iconPath,
-                'iconName' => $icon[1] ?? ($iconPath === '' ? $defaultIcon : ''),
+                'iconName' => $iconName,
+                'tileIconName' => $tileIconName,
                 'subLabel' => trim((string)($row['UF_CATALOG_SUB_LABEL'] ?? '')),
                 'formLabel' => trim((string)($row['UF_CATALOG_FORM_LABEL'] ?? '')),
                 'cityLabel' => trim((string)($row['UF_CATALOG_CITY_LABEL'] ?? '')),
@@ -117,7 +129,7 @@ final class UcpServicesCatalog
             $linked[(int)$group['IBLOCK_ELEMENT_ID']][] = (int)$group['ID'];
         }
         CIBlockElement::GetPropertyValuesArray($elements, $iblockId, ['ID' => $ids], [
-            'CODE' => ['TAGS', 'TAG', 'INSTITUTE', 'CONTENT', 'VIEWS', 'CATALOG_FORM', 'CATALOG_CITY', 'CATALOG_KEYWORDS'],
+            'CODE' => ['TAGS', 'TAG', 'INSTITUTE', 'CONTENT', 'VIEWS', 'CATALOG_FORM', 'CATALOG_CITY', 'CATALOG_KEYWORDS', 'REQUEST', 'FORM_BUTTON'],
         ], ['GET_RAW_DATA' => 'Y']);
 
         foreach ($elements as $id => $row) {
@@ -156,6 +168,7 @@ final class UcpServicesCatalog
                 'views' => max((int)($props['VIEWS']['VALUE'] ?? 0), (int)$row['SHOW_COUNTER']),
                 'date' => (int)MakeTimeStamp($row['DATE_CREATE']),
                 'description' => mb_strimwidth($excerpt, 0, 170, '…', 'UTF-8'),
+                'formButton' => UcpServiceForm::buttonLabel($props),
                 'badge' => $badge, 'tags' => $tags, 'form' => $form, 'city' => $city,
                 'institute' => (string)($props['INSTITUTE']['VALUE_ENUM_ID'] ?? ''),
                 'search' => self::normalize(implode(' ', [

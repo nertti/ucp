@@ -66,6 +66,7 @@ $APPLICATION->SetTitle("Услуги");
 			4 => "TAG",
 			5 => "TAGS",
 			6 => "",
+			7 => "FORM_BUTTON",
 		],
 		"DETAIL_SET_CANONICAL_URL" => "N",
 		"DISPLAY_BOTTOM_PAGER" => "Y",
