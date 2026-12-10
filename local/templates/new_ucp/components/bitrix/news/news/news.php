@@ -15,6 +15,9 @@ if (!defined("B_PROLOG_INCLUDED") || B_PROLOG_INCLUDED !== true) {
 /** @var CBitrixComponent $component */
 $this->setFrameMode(true);
 $filterName = $arParams['FILTER_NAME'] ?: 'arrFilter';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/include/news/search.php';
+$newsState = UcpNewsSearch::state($_GET);
+$GLOBALS[$filterName] = UcpNewsSearch::filter((int)$arParams['IBLOCK_ID'], $newsState);
 ?>
 <main class="page">
     <div class="page__container">
@@ -66,7 +69,7 @@ $filterName = $arParams['FILTER_NAME'] ?: 'arrFilter';
                             </button>
                         </div>
                         <div class="page__mobile-filter-content">
-                            <form action="#">
+                            <div>
                                 <div class="page__sidebar-content-mobile"></div>
                                 <div class="page__mobile-filter-action">
                                     <button type="button" class="button-result" data-close>
@@ -75,63 +78,13 @@ $filterName = $arParams['FILTER_NAME'] ?: 'arrFilter';
                                                       noobserver></iconify-icon>
                                     </button>
                                 </div>
-                            </form>
+                            </div>
                         </div>
                     </div>
                 </div>
             </div>
             <?php
-            /**
-             * Категория
-             */
-            $categories = $_GET['category'] ?? [];
-
-            if (!is_array($categories)) {
-                $categories = [$categories];
-            }
-
-            $categories = array_filter(array_map('intval', $categories));
-
-            if (!empty($categories)) {
-                $categoryFilter = [
-                        'LOGIC' => 'OR',
-                ];
-
-                foreach ($categories as $category) {
-                    $categoryFilter[] = [
-                            'PROPERTY_CATEGORY' => $category,
-                    ];
-                }
-
-                $GLOBALS[$filterName][] = $categoryFilter;
-            }
-
-            /**
-             * Институт / филиал
-             */
-            $sections = $_GET['section'] ?? [];
-
-            if (!is_array($sections)) {
-                $sections = [$sections];
-            }
-
-            $sections = array_filter(
-                    array_map('intval', $sections)
-            );
-
-            if ($sections) {
-                $GLOBALS[$filterName]['SECTION_ID'] = $sections;
-            }
-            if (!empty($_GET['tag'])) {
-            $GLOBALS[$filterName]['PROPERTY_TAGS'] = $_GET['tag'];
-            }
-
-            if (!empty($_GET['project'])) {
-            $GLOBALS[$filterName]['PROPERTY_PROJECTS'] = $_GET['project'];
-            }
-            if (!empty($_GET['is-project'])) {
-                $GLOBALS[$filterName]['PROPERTY_IS_PROJECT'] = $_GET['is-project'];
-            }
+            require $_SERVER['DOCUMENT_ROOT'] . '/include/news/search-form.php';
             ?>
             <div class="news__list-wrapper" id="news-list">
                 <?php
@@ -163,6 +116,7 @@ $filterName = $arParams['FILTER_NAME'] ?: 'arrFilter';
                                 "CACHE_TIME" => $arParams["CACHE_TIME"],
                                 "CACHE_FILTER" => $arParams["CACHE_FILTER"],
                                 "CACHE_GROUPS" => $arParams["CACHE_GROUPS"],
+                                "NEWS_FILTER_STATE" => $newsState,
                                 "DISPLAY_TOP_PAGER" => $arParams["DISPLAY_TOP_PAGER"],
                                 "DISPLAY_BOTTOM_PAGER" => $arParams["DISPLAY_BOTTOM_PAGER"],
                                 "PAGER_TITLE" => $arParams["PAGER_TITLE"],

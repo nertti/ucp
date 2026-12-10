@@ -1,76 +1,64 @@
-<?
-require($_SERVER["DOCUMENT_ROOT"]."/bitrix/header.php");
-$APPLICATION->SetTitle("Поиск");
+<?php
+define('SITE_TEMPLATE_ID', 'new_ucp');
+require $_SERVER['DOCUMENT_ROOT'] . '/bitrix/header.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/include/search/site.php';
+
+$APPLICATION->SetTitle('Расширенный поиск');
+$query = UcpSearchText::query($_GET['q'] ?? '');
+$category = is_string($_GET['type'] ?? null) ? $_GET['type'] : '';
+$category = isset(UcpSiteSearch::CATEGORIES[$category]) ? $category : 'news';
+$navParameter = 'PAGEN_' . ((int)($GLOBALS['NavNum'] ?? 0) + 1);
+$page = max(1, (int)filter_var($_GET[$navParameter] ?? $_GET['page'] ?? 1, FILTER_VALIDATE_INT));
+$results = new CDBResult();
+$results->InitFromArray(iterator_to_array(UcpSiteSearch::results($category, UcpSearchText::words($query)), false));
+$results->NavStart(20, false, $page);
 ?>
+<main class="page site-search-page">
+    <div class="page__container">
+        <div class="page__content">
+            <header class="page__content-header">
+                <h1 class="title-two">Расширенный поиск</h1>
+                <form class="page__content-header" action="/search/" method="get" role="search" aria-label="Расширенный поиск">
+                    <div class="site-search-form">
+                        <div class="page__sidebar-search-input">
+                            <?= ucpSiteIcon('lucide:search', '18', '18') ?>
+                            <input type="search" name="q" value="<?= htmlspecialcharsbx($query) ?>" maxlength="200" placeholder="Введите запрос" aria-label="Поисковый запрос">
+                        </div>
+                        <button type="submit" class="button-blue" name="type" value="<?= $category ?>"><span>Найти</span></button>
+                    </div>
+                    <nav aria-label="Разделы поиска">
+                        <ul class="tabs site-search-tabs">
+                            <?php foreach (UcpSiteSearch::CATEGORIES as $key => $label): ?>
+                                <li class="tabs__item<?= $key === $category ? ' _active' : '' ?>">
+                                    <button type="submit" name="type" value="<?= $key ?>" <?= $key === $category ? 'aria-current="page"' : '' ?>>
+                                        <span><?= $label ?></span>
+                                    </button>
+                                </li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </nav>
+                </form>
+            </header>
 
-<?$APPLICATION->IncludeComponent(
-	"bitrix:search.page", 
-	"clear", 
-	array(
-		"RESTART" => "Y",
-		"CHECK_DATES" => "Y",
-		"USE_TITLE_RANK" => "Y",
-		"DEFAULT_SORT" => "rank",
-		"arrFILTER" => array(
-			0 => "no",
-		),
-		"arrFILTER_iblock_catalog" => array(
-			0 => "2",
-		),
-		"arrWHERE" => array(
-			0 => "iblock_news",
-			1 => "iblock_education",
-			2 => "iblock_faculties",
-			3 => "iblock_purchases",
-			4 => "iblock_other",
-		),
-		"SHOW_WHERE" => "Y",
-		"SHOW_WHEN" => "Y",
-		"PAGE_RESULT_COUNT" => "20",
-		"AJAX_MODE" => "Y",
-		"AJAX_OPTION_SHADOW" => "Y",
-		"AJAX_OPTION_JUMP" => "N",
-		"AJAX_OPTION_STYLE" => "Y",
-		"AJAX_OPTION_HISTORY" => "N",
-		"CACHE_TYPE" => "A",
-		"CACHE_TIME" => "36000000",
-		"DISPLAY_TOP_PAGER" => "N",
-		"DISPLAY_BOTTOM_PAGER" => "Y",
-		"PAGER_TITLE" => "Результаты поиска",
-		"PAGER_SHOW_ALWAYS" => "N",
-		"PAGER_TEMPLATE" => "arrows",
-		"USE_SUGGEST" => "Y",
-		"SHOW_ITEM_TAGS" => "N",
-		"SHOW_ITEM_DATE_CHANGE" => "Y",
-		"SHOW_ORDER_BY" => "Y",
-		"SHOW_TAGS_CLOUD" => "N",
-		"AJAX_OPTION_ADDITIONAL" => "",
-		"COMPONENT_TEMPLATE" => "clear",
-		"NO_WORD_LOGIC" => "N",
-		"FILTER_NAME" => "",
-		"USE_LANGUAGE_GUESS" => "Y",
-		"SHOW_RATING" => "N",
-		"RATING_TYPE" => "",
-		"PATH_TO_USER_PROFILE" => "",
-		"STRUCTURE_FILTER" => "structure",
-		"NAME_TEMPLATE" => "",
-		"SHOW_LOGIN" => "Y",
-		"PATH_TO_SONET_MESSAGES_CHAT" => "/company/personal/messages/chat/#USER_ID#/",
-		"TAGS_SORT" => "NAME",
-		"TAGS_PAGE_ELEMENTS" => "150",
-		"TAGS_PERIOD" => "",
-		"TAGS_URL_SEARCH" => "",
-		"TAGS_INHERIT" => "Y",
-		"FONT_MAX" => "50",
-		"FONT_MIN" => "10",
-		"COLOR_NEW" => "000000",
-		"COLOR_OLD" => "C8C8C8",
-		"PERIOD_NEW_TAGS" => "",
-		"SHOW_CHAIN" => "Y",
-		"COLOR_TYPE" => "Y",
-		"WIDTH" => "100%"
-	),
-	false
-);?>
-
-<?require($_SERVER["DOCUMENT_ROOT"]."/bitrix/footer.php");?>
+            <?php if ($results->NavRecordCount > 0): ?>
+                <ul class="site-search-results">
+                    <?php while ($item = $results->Fetch()): ?>
+                        <li class="text-block">
+                            <h2 class="title-four"><a href="<?= htmlspecialcharsbx($item['url']) ?>"><?= $item['titleHtml'] ?></a></h2>
+                            <p><?= $item['excerptHtml'] ?: $item['titleHtml'] ?></p>
+                        </li>
+                    <?php endwhile; ?>
+                </ul>
+                <?php
+                $navComponent = null;
+                echo $results->GetPageNavStringEx($navComponent, 'Результаты поиска', 'pagination', false, null, [
+                    'BASE_LINK' => UcpSiteSearch::url($query, $category),
+                ]);
+                ?>
+            <?php elseif ($query !== ''): ?>
+                <p class="text">По вашему запросу ничего не найдено.</p>
+            <?php endif; ?>
+        </div>
+    </div>
+</main>
+<?php require $_SERVER['DOCUMENT_ROOT'] . '/bitrix/footer.php'; ?>

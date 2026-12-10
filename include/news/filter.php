@@ -62,51 +62,6 @@ while ($section = $sectionRes->GetNext()) {
 
 <div class="page__sidebar-content" data-fls-dynamic=".page__sidebar-content-mobile,950, 1">
 
-    <div class="page__sidebar-search-content">
-        <p>Быстрый поиск</p>
-
-        <div class="page__sidebar-search">
-            <div class="page__sidebar-search-input">
-
-                <button
-                        type="button"
-                        class="page__sidebar-search-btn page__sidebar-search-btn--search"
-                >
-                    <div class="page__sidebar-search-btn-icon">
-                        <iconify-icon
-                                icon="lucide:search"
-                                width="100%"
-                                height="100%"
-                                noobserver
-                        ></iconify-icon>
-                    </div>
-                </button>
-
-                <input
-                        type="text"
-                        name="news_search"
-                        placeholder="Введите запрос..."
-                        autocomplete="off"
-                />
-
-                <button
-                        type="button"
-                        class="page__sidebar-search-btn page__sidebar-search-btn--clear"
-                >
-                    <div class="page__sidebar-search-btn-icon">
-                        <iconify-icon
-                                icon="lucide:x"
-                                width="100%"
-                                height="100%"
-                                noobserver
-                        ></iconify-icon>
-                    </div>
-                </button>
-
-            </div>
-        </div>
-    </div>
-
     <div data-fls-spollers class="spollers">
 
         <!-- Категории -->
@@ -117,11 +72,16 @@ while ($section = $sectionRes->GetNext()) {
 
             <div class="spollers__body">
                 <ul>
-                    <?php foreach ($categories as $category): ?>
+                    <?php foreach ($categories as $category):
+                        $id = (string)$category['ID'];
+                        $selected = in_array($id, $newsState['category'], true);
+                        $next = $selected ? array_diff($newsState['category'], [$id]) : [...$newsState['category'], $id];
+                        ?>
                         <li>
                             <a
-                                    href="/"
-                                    class="news-filter-category"
+                                    href="<?= htmlspecialcharsbx(UcpNewsSearch::url($newsState, ['category' => array_values($next)])) ?>"
+                                    class="news-filter-category<?= $selected ? ' checked' : '' ?>"
+                                    <?= $selected ? 'aria-current="true"' : '' ?>
                                     data-category="<?= (int)$category['ID'] ?>"
                             >
                                 <span><?= htmlspecialcharsbx($category['VALUE']) ?></span>
@@ -142,11 +102,16 @@ while ($section = $sectionRes->GetNext()) {
 
             <div class="spollers__body">
                 <ul>
-                    <?php foreach ($sections as $section): ?>
+                    <?php foreach ($sections as $section):
+                        $id = (string)$section['ID'];
+                        $selected = in_array($id, $newsState['section'], true);
+                        $next = $selected ? array_diff($newsState['section'], [$id]) : [...$newsState['section'], $id];
+                        ?>
                         <li>
                             <a
-                                    href="#"
-                                    class="news-filter-section"
+                                    href="<?= htmlspecialcharsbx(UcpNewsSearch::url($newsState, ['section' => array_values($next)])) ?>"
+                                    class="news-filter-section<?= $selected ? ' checked' : '' ?>"
+                                    <?= $selected ? 'aria-current="true"' : '' ?>
                                     data-section="<?= (int)$section['ID'] ?>"
                             >
                                 <span><?= htmlspecialcharsbx($section['NAME']) ?></span>

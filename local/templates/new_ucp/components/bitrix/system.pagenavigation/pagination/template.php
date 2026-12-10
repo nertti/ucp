@@ -26,12 +26,16 @@ $this->setFrameMode(true); ?>
     } else {
         $lastPageUrl = $lastPageUrl . '?PAGEN_' . $arResult['NavNum'] . '=' . $arResult['NavPageCount'];
     }
+    $numberedPageUrl = static function (int $number) use ($arResult): string {
+        $query = $arResult['NavQueryString'];
+        return $arResult['sUrlPath'] . '?' . ($query === '' ? '' : $query . '&') . 'PAGEN_' . $arResult['NavNum'] . '=' . $number;
+    };
     ?>
     <nav class="pagination__nav" aria-label="Навигация по страницам">
         <ul class="pagination">
             <?php if ($arResult['NavPageNomer'] > 1): /* ссылка на предыдущую страницу */ ?>
                 <li class="pagination__item">
-                    <a href="?PAGEN_<?= $arResult['NavNum'] ?>=<?= $arResult['NavPageNomer'] - 1 ?>"
+                    <a href="<?= htmlspecialcharsbx($numberedPageUrl($arResult['NavPageNomer'] - 1), ENT_QUOTES, false) ?>"
                        class="pagination__arrow _prev" aria-label="Предыдущая">
                         <iconify-icon icon="lucide:chevron-left" width="24" height="24" noobserver=""></iconify-icon>
                     </a>
@@ -87,7 +91,7 @@ $this->setFrameMode(true); ?>
             <?php endif; ?>
             <?php if ($arResult['NavPageNomer'] < $arResult['NavPageCount']): /* ссылка на следующую страницу */ ?>
                 <li class="pagination__item">
-                    <a href="?PAGEN_<?= $arResult['NavNum'] ?>=<?= $arResult['NavPageNomer'] + 1 ?>"
+                    <a href="<?= htmlspecialcharsbx($numberedPageUrl($arResult['NavPageNomer'] + 1), ENT_QUOTES, false) ?>"
                        class="pagination__arrow _next" aria-label="Следующая">
                         <iconify-icon icon="lucide:chevron-right" width="24" height="24" noobserver=""></iconify-icon>
                     </a>

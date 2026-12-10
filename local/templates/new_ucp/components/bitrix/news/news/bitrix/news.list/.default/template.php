@@ -14,6 +14,9 @@ if (!defined("B_PROLOG_INCLUDED") || B_PROLOG_INCLUDED !== true) {
 /** @var string $componentPath */
 /** @var CBitrixComponent $component */
 $this->setFrameMode(true);
+require_once $_SERVER['DOCUMENT_ROOT'] . '/include/news/search.php';
+$newsState = $arParams['NEWS_FILTER_STATE'] ?? UcpNewsSearch::state([]);
+$words = UcpSearchText::words($newsState['search']);
 ?>
 <?php if (!empty($arResult["ITEMS"])): ?>
     <ul class="news__list">
@@ -21,7 +24,7 @@ $this->setFrameMode(true);
             $this->AddEditAction($arItem['ID'], $arItem['EDIT_LINK'], CIBlock::GetArrayByID($arItem["IBLOCK_ID"], "ELEMENT_EDIT"));
             $this->AddDeleteAction($arItem['ID'], $arItem['DELETE_LINK'], CIBlock::GetArrayByID($arItem["IBLOCK_ID"], "ELEMENT_DELETE"), array("CONFIRM" => GetMessage('CT_BNL_ELEMENT_DELETE_CONFIRM')));
             ?>
-            <li id="<?= $this->GetEditAreaId($arItem['ID']); ?>" class="news__list-item">
+            <li id="<?= $this->GetEditAreaId($arItem['ID']); ?>" class="news__list-item<?= $words ? ' search-matched-result' : '' ?>">
                 <a href="<?= $arItem['DETAIL_PAGE_URL'] ?>" class="news__list-item-img">
                     <img src="<?= $arItem['PREVIEW_PICTURE']['SRC'] ?>" alt="<?= $arItem['NAME'] ?>"
                          title="<?= $arItem['NAME'] ?>" loading="lazy"/>
@@ -42,13 +45,15 @@ $this->setFrameMode(true);
                         <div class="date">
                             <iconify-icon icon="lsicon:calendar-outline" width="18" height="18"
                                           noobserver></iconify-icon>
-                            <span><?= (new DateTime($arItem['ACTIVE_FROM']))->format('d.m.Y') ?></span>
+                            <span><?= htmlspecialcharsbx($arItem['DISPLAY_ACTIVE_FROM'] ?: FormatDate('d.m.Y', MakeTimeStamp($arItem['DATE_CREATE']))) ?></span>
                         </div>
                         <h5>
-                            <?= $arItem['NAME'] ?>
+                            <?= UcpSearchText::highlight($arItem['~NAME'] ?? $arItem['NAME'], $words) ?>
                         </h5>
                         <p>
-                            <?= $arItem['TEXT'] ?>
+                            <?= $words
+                                ? UcpSearchText::highlight(UcpSearchText::excerpt(UcpNewsSearch::paragraphs($arItem), $words), $words)
+                                : htmlspecialcharsbx($arItem['TEXT']) ?>
                         </p>
                     </a>
                     <?php if (!empty($arItem['HASHTAGS']['TAGS'])): ?>
@@ -59,7 +64,7 @@ $this->setFrameMode(true);
                                             class="news-filter-tag"
                                             data-tag="<?= htmlspecialcharsbx($hashtagTag['UF_XML_ID']) ?>"
                                             data-name="<?= htmlspecialcharsbx($hashtagTag['NAME']) ?>"
-                                            href="?<?= htmlspecialcharsbx($hashtagTag['LINK']) ?>"
+                                            href="<?= htmlspecialcharsbx(UcpNewsSearch::url($newsState, ['tag' => array_values(array_unique([...$newsState['tag'], (string)$hashtagTag['UF_XML_ID']]))])) ?>"
                                     >
                                         #<?= htmlspecialcharsbx($hashtagTag['NAME']) ?>
                                     </a>
@@ -77,7 +82,7 @@ $this->setFrameMode(true);
                                             class="news-filter-project"
                                             data-project="<?= htmlspecialcharsbx($hashtagProject['UF_XML_ID']) ?>"
                                             data-name="<?= htmlspecialcharsbx($hashtagProject['NAME']) ?>"
-                                            href="?<?= htmlspecialcharsbx($hashtagProject['LINK']) ?>"
+                                            href="<?= htmlspecialcharsbx(UcpNewsSearch::url($newsState, ['project' => [(string)$hashtagProject['UF_XML_ID']]])) ?>"
                                     >
                                         #<?= htmlspecialcharsbx($hashtagProject['NAME']) ?>
                                     </a>

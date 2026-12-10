@@ -5,6 +5,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 
 require_once __DIR__ . '/form.php';
+require_once __DIR__ . '/../search/text.php';
 
 final class UcpServicesCatalog
 {
@@ -153,12 +154,18 @@ final class UcpServicesCatalog
                     $tags[(string)$tag] = $this->tags[(string)$tag] ?? (string)$tag;
                 }
             }
+            foreach (preg_split('/\s*,\s*/u', trim((string)$row['TAGS']), -1, PREG_SPLIT_NO_EMPTY) ?: [] as $tag) {
+                if (!in_array($tag, $tags, true)) {
+                    $tags['text:' . $tag] = $tag;
+                }
+            }
+            $this->tags += $tags;
             $form = $this->listValues($props['CATALOG_FORM'] ?? []);
             $city = $this->listValues($props['CATALOG_CITY'] ?? []);
-            $preview = self::plain($row['PREVIEW_TEXT']);
-            $detail = self::plain($row['DETAIL_TEXT']);
-            $content = $this->editorText($props['CONTENT']['VALUE'] ?? '');
-            $excerpt = $preview ?: ($detail ?: $content);
+            $preview = UcpSearchText::paragraphs($row['PREVIEW_TEXT']);
+            $detail = UcpSearchText::paragraphs($row['DETAIL_TEXT']);
+            $content = UcpSearchText::editorParagraphs($props['CONTENT']['VALUE'] ?? '');
+            $descriptions = array_merge($preview, $detail, $content);
             $badge = (string)($props['TAG']['VALUE'] ?? '');
             $this->services[$id] = [
                 'id' => $id, 'name' => $row['NAME'], 'paths' => $paths,
@@ -167,16 +174,29 @@ final class UcpServicesCatalog
                 'sort' => (int)$row['SORT'],
                 'views' => max((int)($props['VIEWS']['VALUE'] ?? 0), (int)$row['SHOW_COUNTER']),
                 'date' => (int)MakeTimeStamp($row['DATE_CREATE']),
-                'description' => mb_strimwidth($excerpt, 0, 170, '…', 'UTF-8'),
+                'description' => mb_strimwidth(implode(' ', $preview ?: ($detail ?: $content)), 0, 170, '…', 'UTF-8'),
+                'descriptions' => $descriptions,
                 'formButton' => UcpServiceForm::buttonLabel($props),
                 'badge' => $badge, 'tags' => $tags, 'form' => $form, 'city' => $city,
                 'institute' => (string)($props['INSTITUTE']['VALUE_ENUM_ID'] ?? ''),
-                'search' => self::normalize(implode(' ', [
-                    $row['NAME'], $preview, $detail, $content, $row['TAGS'], $badge,
-                    $props['CATALOG_KEYWORDS']['VALUE'] ?? '', implode(' ', $tags),
+                'search' => UcpSearchText::normalize(implode(' ', [
+                    $row['NAME'], implode(' ', $descriptions), $badge,
+                    implode(' ', (array)($props['CATALOG_KEYWORDS']['VALUE'] ?? [])), implode(' ', $tags),
                     implode(' ', $form), implode(' ', $city), implode(' ', $sectionNames),
                 ])),
             ];
+        }
+    }
+
+    public function searchDescriptions(array $words): Generator
+    {
+        foreach ($this->services as $item) {
+            if ($item['url'] !== '' && UcpSearchText::matches(UcpSearchText::normalize($item['name'] . ' ' . implode(' ', $item['descriptions'])), $words)) {
+                yield [
+                    'name' => $item['name'], 'url' => $item['url'],
+                    'excerpt' => UcpSearchText::excerpt($item['descriptions'], $words),
+                ];
+            }
         }
     }
 
@@ -241,7 +261,7 @@ final class UcpServicesCatalog
             $sectionPending = $sectionPending || ($options && $selected === '');
         }
 
-        $search = self::queryValue($query, 'search', 200);
+        $search = UcpSearchText::query($query['search'] ?? '');
         $tag = self::queryValue($query, 'tag');
         $institute = self::queryValue($query, 'institute');
         $sort = self::queryValue($query, 'sort');
@@ -251,18 +271,24 @@ final class UcpServicesCatalog
                 $queryState[$key] = $value;
             }
         }
-        $words = explode(' ', self::normalize(str_replace('#', ' ', $search)));
-        $matches = array_filter($candidates, static function (array $service) use ($words, $tag, $institute): bool {
+        $words = UcpSearchText::words($search);
+        $matches = array_filter($candidates, static function (array $service) use ($search, $words, $tag, $institute): bool {
             if (($tag !== '' && !isset($service['tags'][$tag])) || ($institute !== '' && $institute !== $service['institute'])) {
                 return false;
             }
-            foreach ($words as $word) {
-                if ($word !== '' && !str_contains($service['search'], $word)) {
-                    return false;
-                }
-            }
-            return true;
+            return ($search === '' || $words) && UcpSearchText::matches($service['search'], $words);
         });
+        $label = 'Тег';
+        $key = 'tag';
+        $options = [];
+        foreach ($candidates as $service) {
+            $options += $service['tags'];
+        }
+        if ($tag !== '' && !isset($options[$tag])) {
+            $options[$tag] = $this->tags[$tag] ?? $tag;
+        }
+        uasort($options, [self::class, 'compareNames']);
+        $levels[] = compact('label', 'key', 'options') + ['selected' => $tag, 'automatic' => false];
         usort($matches, static function (array $a, array $b) use ($sort): int {
             $order = match ($sort) {
                 'name_asc' => self::compareNames($a['name'], $b['name']),
@@ -284,11 +310,14 @@ final class UcpServicesCatalog
             $item['icon'] = $section['icon'] ?? '';
             $item['iconName'] = $section['iconName'] ?? '';
             $item['picture'] = $this->filePath($item['picture']);
+            if ($words) {
+                $item['description'] = UcpSearchText::excerpt($item['descriptions'], $words, 170);
+            }
         }
         unset($item);
         $tagName = $this->tags[$tag] ?? $tag;
 
-        return compact('path', 'levels', 'items', 'count', 'page', 'pageCount', 'queryState', 'search', 'tag', 'tagName', 'institute', 'sort');
+        return compact('path', 'levels', 'items', 'count', 'page', 'pageCount', 'queryState', 'search', 'words', 'tag', 'tagName', 'institute', 'sort');
     }
 
     public static function url(array $query = [], array $changes = []): string
@@ -367,43 +396,11 @@ final class UcpServicesCatalog
         return (int)$id > 0 ? (string)CFile::GetPath((int)$id) : '';
     }
 
-    private function editorText($value): string
-    {
-        $parts = [];
-        $data = is_string($value) ? json_decode($value, true) : $value;
-        if (is_array($data)) {
-            $collect = static function (array $node) use (&$collect, &$parts): void {
-                if (($node['name'] ?? '') === 'text' && is_string($node['value'] ?? null)) {
-                    $parts[] = self::plain($node['value']);
-                }
-                foreach ($node as $child) {
-                    if (is_array($child)) {
-                        $collect($child);
-                    }
-                }
-            };
-            $collect($data);
-        }
-        return implode(' ', $parts);
-    }
-
-    private static function plain(?string $html): string
-    {
-        $html = preg_replace('~<(video|script|style)\b[^>]*>.*?</\1>~is', '', $html ?? '');
-        $html = preg_replace('~</(?:p|li|td|div|h[1-6])>|<br\b[^>]*>~i', ' ', $html);
-        return trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
-    }
-
-    private static function normalize(string $value): string
-    {
-        return str_replace('ё', 'е', mb_strtolower(trim(preg_replace('/\s+/u', ' ', $value)), 'UTF-8'));
-    }
-
     private static function compareNames(string $a, string $b): int
     {
         static $collator;
         $collator ??= class_exists(\Collator::class) ? new \Collator('ru_RU') : false;
-        return $collator ? $collator->compare($a, $b) : strcmp(self::normalize($a), self::normalize($b));
+        return $collator ? $collator->compare($a, $b) : strcmp(UcpSearchText::normalize($a), UcpSearchText::normalize($b));
     }
 
     private static function foreground(string $color): string

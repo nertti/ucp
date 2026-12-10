@@ -1,5 +1,5 @@
 <?
-$sSectionName = "Поиск";
+$sSectionName = "Расширенный поиск";
 $arDirProperties = Array(
 
 );

@@ -153,7 +153,7 @@ $path = $view['path'];
                     $linkTag = $item['url'] === '' ? 'div' : 'a';
                     $href = $item['url'] === '' ? '' : ' href="' . $e($item['url']) . '"';
                     ?>
-                    <li class="services__list-item" data-service-id="<?= $item['id'] ?>">
+                    <li class="services__list-item<?= $view['words'] ? ' search-matched-result' : '' ?>" data-service-id="<?= $item['id'] ?>">
                         <?php if ($item['picture'] !== '' || $item['icon'] !== '' || $item['iconName'] !== '' || $item['badge'] !== ''): ?>
                             <<?= $linkTag . $href ?> class="services__list-item-img" <?= $href ? 'aria-label="' . $e($item['name']) . '"' : '' ?>>
                                 <?php if ($item['picture'] !== ''): ?>
@@ -175,13 +175,13 @@ $path = $view['path'];
                         <?php endif; ?>
                         <div class="services__list-item-info">
                             <<?= $linkTag . $href ?> class="services__list-item-info-content">
-                                <h4><?= $e($item['name']) ?></h4>
-                                <?php if ($item['description'] !== ''): ?><p><?= $e($item['description']) ?></p><?php endif; ?>
+                                <h4><?= UcpSearchText::highlight($item['name'], $view['words']) ?></h4>
+                                <?php if ($item['description'] !== ''): ?><p><?= UcpSearchText::highlight($item['description'], $view['words']) ?></p><?php endif; ?>
                             </<?= $linkTag ?>>
                             <?php if ($item['tags']): ?>
                                 <ul class="hashtags">
                                     <?php foreach ($item['tags'] as $id => $name): ?>
-                                        <li class="hashtags__item"><a href="<?= $e(UcpServicesCatalog::url($query, ['tag' => $id, 'page' => ''])) ?>" data-catalog-link="tag-<?= $item['id'] ?>-<?= $e($id) ?>">#<?= $e($name) ?></a></li>
+                                        <li class="hashtags__item"><a href="<?= $e(UcpServicesCatalog::url($query, ['tag' => $id, 'page' => ''])) ?>" data-catalog-link="tag-<?= $item['id'] ?>-<?= $e($id) ?>">#<?= UcpSearchText::highlight($name, $view['words']) ?></a></li>
                                     <?php endforeach; ?>
                                 </ul>
                             <?php endif; ?>

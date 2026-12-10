@@ -758,6 +758,8 @@ $APPLICATION->SetTitle("Университет гражданской защит
                 <!-- Секция: университеты -->
                 <section class="home__universities">
                     <div class="home__container">
+                        <?php require $_SERVER['DOCUMENT_ROOT'] . '/include/home/faculties-and-institutes.php'; ?>
+                        <div class="home__universities-desktop">
                         <?php $APPLICATION->IncludeComponent("sprint.editor:blocks", "slider", [
                                 'IBLOCK_TYPE' => 'main',
                                 'IBLOCK_CODE' => 'include_areas',
@@ -832,6 +834,7 @@ $APPLICATION->SetTitle("Университет гражданской защит
                                 false
                         );
                         ?>
+                        </div>
                     </div>
                 </section>
 
