@@ -143,7 +143,7 @@
 }
 
 .news-search-form :is(.button-blue, [data-news-search-reset]) > span {
-    font: 500 16px/22px Montserrat-Medium, sans-serif;
+    font: 500 16px/22px var(--font-family);
 }
 
 .news-search-form [data-news-search-reset][hidden] {

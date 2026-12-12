@@ -155,14 +155,14 @@ $arResult["NEXT_ELEMENT"] = $nextElement;
         ?>
             <p>
                 <strong>
-                    <?= $arResult["PREVIEW_TEXT"]; ?>
+                    <?= UcpContentTypography::normalize($arResult["PREVIEW_TEXT"]); ?>
                 </strong>
             </p>
         <?php endif; ?>
 
         <?php if (!empty($arResult["DETAIL_TEXT"])): ?>
             <div class="page__info-block">
-                <?= $arResult["DETAIL_TEXT"]; ?>
+                <?= UcpContentTypography::normalize($arResult["DETAIL_TEXT"]); ?>
             </div>
         <?php endif; ?>
 

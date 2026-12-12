@@ -18,10 +18,13 @@ $isMainPage = $APPLICATION->GetCurPage(false) === '/';
     <link rel="shortcut icon" href="<?=SITE_TEMPLATE_PATH?>/assets/img/icons/favicon.svg" />
 	<meta name="robots" content="noindex, nofollow" />
 	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preload" href="<?= SITE_TEMPLATE_PATH ?>/dist/assets/fonts/Montserrat-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="<?= SITE_TEMPLATE_PATH ?>/dist/assets/fonts/Montserrat-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
     <?php
     Asset::getInstance()->addCss(SITE_TEMPLATE_PATH . '/dist/css/app.min.css', true);
     Asset::getInstance()->addCss(SITE_TEMPLATE_PATH . '/dist/css/bvi.min.css', true);
     Asset::getInstance()->addCss(SITE_TEMPLATE_PATH . '/dist/css/site-search.css');
+    Asset::getInstance()->addCss(SITE_TEMPLATE_PATH . '/dist/css/site-typography.css');
     ?>
 
     <script type="module" src="<?= SITE_TEMPLATE_PATH ?>/dist/js/app9.min.js?v=<?= filemtime(__DIR__ . '/dist/js/app9.min.js') ?>"></script>

@@ -2,5 +2,5 @@
 /** @var $block array */
 ?>
 <div class="text">
-<?= Sprint\Editor\Blocks\Text::getValue($block) ?>
+<?= UcpContentTypography::sanitizeSprintText(trim((string)($block['value'] ?? ''))) ?>
 </div>
