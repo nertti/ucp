@@ -28,19 +28,49 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function updateSidebar() {
-        const path = fragment.dataset.path.split(',');
+        const path = fragment.dataset.path.split(',').filter(Boolean);
+        const selectedSections = fragment.dataset.selectedSections.split(',').filter(Boolean);
+        const selectedSet = new Set(selectedSections);
         sidebarLinks.forEach(link => {
             const id = link.dataset.catalogSection;
+            const parent = link.dataset.catalogParent;
+            const parentIndex = path.indexOf(parent);
+            const selected = selectedSet.has(id);
+            let section = selected ? '' : id;
+            let stop = false;
+            let nextSections = [];
+            if (parentIndex !== -1) {
+                const child = path[parentIndex + 1];
+                const siblings = child ? [child] : selectedSections.slice(path.length);
+                nextSections = selected ? siblings.filter(sibling => sibling !== id) : [...siblings, id];
+                section = nextSections.length === 1 ? nextSections[0] : parent;
+                stop = nextSections.length === 0;
+            }
             const destination = catalogUrl();
-            destination.searchParams.set('section', id);
+            if (section) destination.searchParams.set('section', section);
+            else destination.searchParams.delete('section');
+
+            if (nextSections.length > 1) destination.searchParams.set('categories', nextSections.join(','));
+            else destination.searchParams.delete('categories');
+            if (stop) destination.searchParams.set('section_stop', '1');
+            else destination.searchParams.delete('section_stop');
+            if (selected || parentIndex !== -1) {
+                destination.searchParams.delete('form');
+                destination.searchParams.delete('city');
+            }
+            if (selected) {
+                link.setAttribute('aria-label', 'Снять отметку: ' + link.textContent.trim());
+            } else {
+                link.removeAttribute('aria-label');
+            }
             destination.searchParams.delete('page');
             link.href = destination;
-            link.classList.toggle('checked', path.includes(id));
+            link.classList.toggle('checked', selected);
             if (path.at(-1) === id) link.setAttribute('aria-current', 'true');
             else link.removeAttribute('aria-current');
 
             const summary = link.closest('summary');
-            if (summary && path.includes(id)) {
+            if (summary && selected) {
                 summary.parentElement.open = true;
                 summary.classList.add('--spoller-active');
                 summary.nextElementSibling.hidden = false;
@@ -54,7 +84,8 @@ document.addEventListener('DOMContentLoaded', () => {
         sideSearch.closest('.page__sidebar-search').classList.toggle('has-value', Boolean(search.value));
         clear.hidden = !search.value;
         sort.value = url.searchParams.get('sort') || 'popular';
-        const filterCount = fragment.dataset.path.split(',').filter(Boolean).length
+        const sections = fragment.dataset.selectedSections.split(',').filter(Boolean);
+        const filterCount = sections.length
             + ['form', 'city', 'tag', 'institute'].filter(key => url.searchParams.has(key)).length;
         const filterLabel = filterCount ? `Фильтр (${filterCount})` : 'Фильтр';
         menuButton.querySelector('[data-catalog-filter-label]').textContent = filterLabel;
@@ -117,22 +148,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 const method = options.history === 'replace' ? 'replaceState' : 'pushState';
                 history[method](null, '', canonical);
             }
-            if (options.sidebar || options.paginate) {
-                if (options.sidebar && mobileMenu.classList.contains('_active')) {
-                    mobileMenu.querySelector('.filter-close').click();
-                }
+            if (options.paginate || (options.sidebar && !mobileMenu.classList.contains('_active'))) {
                 showResults(options.sidebar || restoreFocus);
             } else if (restoreFocus && options.focusSelector) {
                 const target = catalog.querySelector(options.focusSelector) || fragment.querySelector('[data-catalog-link="reset"]');
                 target.focus({ preventScroll: true });
-            }
-            if (options.branch) {
-                const branch = fragment.querySelector(`[data-catalog-branch="${CSS.escape(options.branch)}"]`);
-                if (!branch) {
-                    showResults(restoreFocus);
-                } else if (branch.getBoundingClientRect().top > innerHeight - 180) {
-                    branch.scrollIntoView({ block: 'start' });
-                }
             }
             if (options.filter && !categoryDialog.open
                 && fragment.querySelector('[data-catalog-results]').getBoundingClientRect().top > innerHeight - 140) {
@@ -240,7 +260,6 @@ document.addEventListener('DOMContentLoaded', () => {
             focusSelector: key ? `[data-catalog-link="${CSS.escape(key)}"]` : '',
             paginate,
             sidebar: link.hasAttribute('data-catalog-section'),
-            branch: key?.startsWith('tile-') && !link.hasAttribute('aria-current') ? key.slice(5) : '',
         });
     });
 
@@ -249,6 +268,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!select) return;
         const key = select.dataset.catalogSelect;
         const url = key ? catalogUrl(select.value) : catalogUrl();
+        if (select.hasAttribute('data-catalog-section-toggle')) select.selectedIndex = 0;
         if (!key) url.searchParams.set('sort', select.value);
         const value = search.value.trim();
         if (value) url.searchParams.set('search', value);

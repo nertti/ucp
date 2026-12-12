@@ -6,12 +6,11 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 
 $e = 'htmlspecialcharsbx';
 $query = $view['queryState'];
-$sectionUrl = static fn(int $id): string => UcpServicesCatalog::url($query, [
-    'section' => $id ?: '', 'page' => '',
-]);
+$sectionUrl = static fn(int $id, bool $deselect = false): string => UcpServicesCatalog::sectionUrl($query, $id, $deselect);
 $path = $view['path'];
 ?>
-<div data-catalog-fragment data-catalog-url="<?= $e(UcpServicesCatalog::url($query)) ?>" data-path="<?= $e(implode(',', $path)) ?>">
+<div data-catalog-fragment data-catalog-url="<?= $e(UcpServicesCatalog::url($query)) ?>"
+     data-path="<?= $e(implode(',', $path)) ?>" data-selected-sections="<?= $e(implode(',', $view['selectedSections'])) ?>">
     <div data-catalog-tiles>
         <?php if ($view['levels'][0]['options']): ?>
             <section class="services-wrapper services__container" aria-label="Направления услуг">
@@ -29,7 +28,7 @@ $path = $view['path'];
                         }
                         ?>
                         <a class="services-card<?= $selected ? ' --active' : '' ?><?= $section['background'] !== '' ? ' has-background' : '' ?>"
-                           href="<?= $e($sectionUrl($selected ? 0 : $id)) ?>"
+                           href="<?= $e($sectionUrl($selected ? 0 : $id, $selected)) ?>"
                            data-catalog-link="tile-<?= $id ?>" style="<?= $e($style) ?>"
                            <?= $selected ? 'aria-current="true"' : '' ?>>
                             <span class="services-card-top">
@@ -69,18 +68,21 @@ $path = $view['path'];
                     if (!isset($level['parent']) || !$level['options']) {
                         continue;
                     }
+                    $isCategoryLevel = $index === 0;
+                    $selectedIds = $level['selectedIds'];
                     ?>
-                    <div class="services-content <?= $index === 0 ? 'sub-level' : 'details-level' ?>" data-catalog-branch="<?= $level['parent'] ?>">
+                    <div class="services-content <?= $index === 0 ? 'sub-level' : 'details-level' ?>">
                         <h2 class="<?= $index === 0 ? 'sub-title' : 'details-title' ?>"><?= $e($catalog->sections[$level['parent']]['name']) ?></h2>
-                        <div class="<?= $index === 0 ? 'sub-list' : 'details-grid' ?><?= $level['selected'] ? ' has-selection' : '' ?>">
+                        <div class="<?= $isCategoryLevel ? 'sub-list' : 'details-grid' ?><?= $selectedIds ? ' has-selection' : '' ?>">
                             <?php foreach ($level['options'] as $id => $name):
                                 $section = $catalog->sections[$id];
-                                $selected = $level['selected'] === $id;
+                                $selected = in_array($id, $selectedIds, true);
                                 ?>
                                 <a class="<?= $index === 0 ? 'sub-item' : 'detail-card' ?><?= $selected ? ' --active' : '' ?>"
-                                   href="<?= $e($sectionUrl($selected ? $level['parent'] : $id)) ?>"
+                                   href="<?= $e($catalog->toggleSectionUrl($view, $id)) ?>"
                                    data-catalog-link="tile-<?= $id ?>" style="--card-bg:<?= $e($section['color']) ?>;--card-fg:<?= $e($section['foreground']) ?>"
-                                   <?= $selected ? 'aria-current="true"' : '' ?>>
+                                   <?= $selected && count($selectedIds) === 1 ? 'aria-current="true"' : '' ?>
+                                   <?= $selected ? 'aria-label="' . $e('Снять отметку: ' . $name) . '"' : '' ?>>
                                     <?php if ($section['iconName'] !== ''): ?>
                                         <iconify-icon icon="<?= $e($section['iconName']) ?>" class="sub-icon" aria-hidden="true"></iconify-icon>
                                     <?php elseif ($section['icon'] !== ''): ?>
@@ -103,15 +105,43 @@ $path = $view['path'];
     </div>
 
     <div data-catalog-fields class="services-actions-category">
-        <?php foreach (['section', 'form', 'city', 'tag', 'institute'] as $key): ?>
+        <?php foreach (['section', 'section_stop', 'categories', 'form', 'city', 'tag', 'institute'] as $key): ?>
             <?php if (isset($query[$key])): ?>
                 <input type="hidden" form="service-catalog-search" name="<?= $key ?>" value="<?= $e($query[$key]) ?>">
             <?php endif; ?>
         <?php endforeach; ?>
         <?php foreach ($view['levels'] as $index => $level):
+            if (!empty($level['parent']) && $level['options']):
+                $selectedIds = $level['selectedIds'];
+                $selectionLabel = match (count($selectedIds)) {
+                    0 => $index === 1 ? 'Все категории' : 'Не выбрано',
+                    1 => $catalog->sections[$selectedIds[0]]['name'],
+                    default => 'Выбрано: ' . count($selectedIds),
+                };
+                ?>
+                <label class="sort-block">
+                    <span class="sort-block-label"><?= $e($level['label']) ?></span>
+                    <select class="catalog-select" data-catalog-select="level-<?= $index ?>" data-catalog-section-toggle
+                            <?= $selectedIds ? 'data-catalog-selected' : '' ?>>
+                        <option value="" selected disabled><?= $e($selectionLabel) ?></option>
+                        <?php foreach ($level['options'] as $id => $label): ?>
+                            <option value="<?= $e($catalog->toggleSectionUrl($view, $id)) ?>">
+                                <?= $e((in_array($id, $selectedIds, true) ? '✓ ' : '') . $label) ?>
+                            </option>
+                        <?php endforeach; ?>
+                        <?php if ($selectedIds): ?>
+                            <option value="<?= $e(UcpServicesCatalog::sectionSelectionUrl($query, $level['parent'], [])) ?>">
+                                <?= $index === 1 ? 'Снять отметки со всех категорий' : 'Снять все отметки' ?>
+                            </option>
+                        <?php endif; ?>
+                    </select>
+                </label>
+                <?php
+                continue;
+            endif;
             $key = $level['key'] ?? 'section';
             $selected = (string)$level['selected'];
-            $default = $key === 'section' ? $sectionUrl($level['parent']) : UcpServicesCatalog::url($query, [
+            $default = $key === 'section' ? $sectionUrl($level['parent'], true) : UcpServicesCatalog::url($query, [
                 $key => '', 'page' => '',
             ]);
             ?>

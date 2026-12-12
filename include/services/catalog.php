@@ -195,6 +195,18 @@ final class UcpServicesCatalog
         $requestedSection = $query['section'] ?? '';
         $requestedId = (int)filter_var(is_array($requestedSection) ? reset($requestedSection) : $requestedSection, FILTER_VALIDATE_INT);
         $path = $this->sections[$requestedId]['path'] ?? [];
+        $selectedChildren = [];
+        if ($path && is_string($query['categories'] ?? null)) {
+            $ids = explode(',', $query['categories']);
+            $selectedChildren = array_values(array_intersect($this->children[$requestedId] ?? [], $ids));
+            if (count($selectedChildren) === 1) {
+                $requestedId = $selectedChildren[0];
+                $path[] = $requestedId;
+            }
+        }
+        $multipleSections = count($selectedChildren) > 1;
+        // Keep a cleared section unchecked even when it is the only child.
+        $stopAtSection = $path && !$selectedChildren && self::queryValue($query, 'section_stop') === '1';
         $root = $this->sections[$path[0] ?? 0] ?? [];
         $candidates = $this->services;
         $levels = [];
@@ -210,23 +222,44 @@ final class UcpServicesCatalog
             };
             $options = $depth === 0 || $parent ? $this->sectionOptions($candidates, $parent, $depth) : [];
             $selected = $path[$depth] ?? 0;
-            $automatic = $depth > 0 && count($options) === 1 && $this->covers($candidates, $options);
+            $selectingMultiple = $multipleSections && $parent === $requestedId;
+            $automatic = $depth > 0 && !$selectingMultiple && !($stopAtSection && $parent === $requestedId)
+                && count($options) === 1 && $this->covers($candidates, $options);
             if (!$selected && $automatic) {
                 $selected = array_key_first($options);
                 $path[] = $selected;
             }
-            $levels[] = compact('label', 'options', 'selected', 'automatic', 'parent');
-            $sectionPending = $sectionPending || ($options && !$selected);
-            if ($selected) {
+            $selectedIds = $selectingMultiple ? $selectedChildren : ($selected ? [$selected] : []);
+            $levels[] = compact('label', 'options', 'selected', 'selectedIds', 'automatic', 'parent');
+            $sectionPending = $sectionPending || ($options && !$selectedIds);
+            if ($selectingMultiple) {
+                $selectedSet = array_fill_keys($selectedIds, true);
+                $candidates = array_filter($candidates, static function (array $service) use ($depth, $selectedSet): bool {
+                    foreach ($service['paths'] as $servicePath) {
+                        if (isset($selectedSet[$servicePath[$depth] ?? 0])) {
+                            return true;
+                        }
+                    }
+                    return false;
+                });
+            } elseif ($selected) {
                 $candidates = $this->inSection($candidates, $selected);
             }
             $parent = $selected;
             ++$depth;
-        } while ($depth < 3 || ($parent && !empty($this->sectionOptions($candidates, $parent, $depth))));
+        } while ($depth < 3 || ($parent && (($multipleSections && $parent === $requestedId)
+            || $this->sectionOptions($candidates, $parent, $depth))));
 
         $queryState = [];
+        $selectedSections = $path;
         if ($path) {
             $queryState['section'] = (string)$path[array_key_last($path)];
+            if ($multipleSections) {
+                $queryState['categories'] = implode(',', $selectedChildren);
+                array_push($selectedSections, ...$selectedChildren);
+            } elseif ($stopAtSection) {
+                $queryState['section_stop'] = '1';
+            }
         }
         foreach (['form' => 'Форма обучения', 'city' => 'Город'] as $key => $defaultLabel) {
             $label = ($root[$key . 'Label'] ?? '') ?: $defaultLabel;
@@ -296,7 +329,7 @@ final class UcpServicesCatalog
         unset($item);
         $tagName = $this->tags[$tag] ?? $tag;
 
-        return compact('path', 'levels', 'items', 'count', 'page', 'pageCount', 'queryState', 'search', 'words', 'tag', 'tagName', 'institute', 'sort');
+        return compact('path', 'selectedSections', 'levels', 'items', 'count', 'page', 'pageCount', 'queryState', 'search', 'words', 'tag', 'tagName', 'institute', 'sort');
     }
 
     public static function serviceTags(array $ids, string $text, array $names): array
@@ -313,6 +346,47 @@ final class UcpServicesCatalog
             }
         }
         return $tags;
+    }
+
+    public static function sectionUrl(array $query, int $section, bool $deselect = false): string
+    {
+        $changes = [
+            'section' => $section ?: '',
+            'section_stop' => $deselect && $section ? '1' : '',
+            'categories' => '',
+            'page' => '',
+        ];
+        if ($deselect) {
+            $changes += ['form' => '', 'city' => ''];
+        }
+        return self::url($query, $changes);
+    }
+
+    public function toggleSectionUrl(array $view, int $id): string
+    {
+        $path = $this->sections[$id]['path'];
+        $query = $view['queryState'];
+        $parent = $path[count($path) - 2] ?? 0;
+        if (in_array($parent, $view['path'], true)) {
+            $siblings = array_intersect($this->children[$parent], $view['selectedSections']);
+            $selection = in_array($id, $siblings, true) ? array_diff($siblings, [$id]) : [...$siblings, $id];
+            return self::sectionSelectionUrl($query, $parent, array_values($selection));
+        }
+
+        $selected = in_array($id, $view['selectedSections'], true);
+        return self::sectionUrl($query, $selected ? $parent : $id, $selected);
+    }
+
+    public static function sectionSelectionUrl(array $query, int $parent, array $selectedIds): string
+    {
+        return self::url($query, [
+            'section' => count($selectedIds) === 1 ? $selectedIds[0] : $parent,
+            'section_stop' => $selectedIds ? '' : '1',
+            'categories' => count($selectedIds) > 1 ? implode(',', $selectedIds) : '',
+            'form' => '',
+            'city' => '',
+            'page' => '',
+        ]);
     }
 
     public static function url(array $query = [], array $changes = []): string

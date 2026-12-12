@@ -8,8 +8,8 @@ $renderServiceSections = static function (int $parent) use (&$renderServiceSecti
     foreach ($catalog->children[$parent] ?? [] as $id):
         $section = $catalog->sections[$id];
         $hasChildren = !empty($catalog->children[$id]);
-        $selected = in_array($id, $view['path'], true);
-        $url = UcpServicesCatalog::url($view['queryState'], ['section' => $id, 'page' => '']);
+        $selected = in_array($id, $view['selectedSections'], true);
+        $url = $catalog->toggleSectionUrl($view, $id);
         ?>
         <li>
             <?php if ($hasChildren): ?>
@@ -18,7 +18,9 @@ $renderServiceSections = static function (int $parent) use (&$renderServiceSecti
                         <summary class="spollers__title">
             <?php endif; ?>
             <a href="<?= htmlspecialcharsbx($url) ?>" class="spoller-link services-filter-section<?= $selected ? ' checked' : '' ?>"
-               data-catalog-section="<?= $id ?>" <?= $selected && end($view['path']) === $id ? 'aria-current="true"' : '' ?>>
+               <?= $selected ? 'aria-label="' . htmlspecialcharsbx('Снять отметку: ' . $section['name']) . '"' : '' ?>
+               data-catalog-section="<?= $id ?>" data-catalog-parent="<?= $parent ?>"
+               <?= end($view['path']) === $id ? 'aria-current="true"' : '' ?>>
                 <span><?= htmlspecialcharsbx($section['name']) ?></span>
             </a>
             <?php if ($hasChildren): ?>
