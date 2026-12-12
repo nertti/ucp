@@ -2594,7 +2594,7 @@ body {
   background-image: url("../img/main/footer-bg.webp");
   background-color: #0d2660;
   background-position: center;
-  background-size: 100% 120%;
+  background-size: cover;
   background-repeat: no-repeat;
   padding-block: 40px;
 }
