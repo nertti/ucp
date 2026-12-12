@@ -856,6 +856,7 @@ $APPLICATION->SetTitle("Университет гражданской защит
                                 ? ['=PROPERTY_VIEW_ON_MAIN' => (int)$showOnHome['ID']]
                                 : ['=ID' => -1];
 
+                            \Bitrix\Main\Page\Asset::getInstance()->addCss(SITE_TEMPLATE_PATH . '/dist/css/service-card.css');
                             UcpServiceForm::addAssets();
                             $APPLICATION->IncludeComponent('bitrix:news.list', 'home_services', [
                                 'IBLOCK_ID' => $servicesIblockId,
@@ -866,9 +867,9 @@ $APPLICATION->SetTitle("Университет гражданской защит
                                 'SORT_BY2' => 'ID',
                                 'SORT_ORDER2' => 'ASC',
                                 'FILTER_NAME' => 'homePopularServicesFilter',
-                                'FIELD_CODE' => ['DETAIL_PICTURE', 'DETAIL_TEXT'],
-                                'PROPERTY_CODE' => ['CONTENT', 'TAGS', 'REQUEST', 'FORM_BUTTON'],
-                                'TEMPLATE_REVISION' => '3',
+                                'FIELD_CODE' => ['DETAIL_PICTURE', 'DETAIL_TEXT', 'TAGS'],
+                                'PROPERTY_CODE' => ['CONTENT', 'TAGS', 'TAG', 'REQUEST', 'FORM_BUTTON'],
+                                'TEMPLATE_REVISION' => '4',
                                 'CHECK_DATES' => 'Y',
                                 'CACHE_TYPE' => 'A',
                                 'CACHE_TIME' => '3600',
@@ -895,7 +896,7 @@ $APPLICATION->SetTitle("Университет гражданской защит
                         "projects",
                         [
                                 "IBLOCK_ID" => "83",
-                                "NEWS_COUNT" => PHP_INT_MAX,
+                                "NEWS_COUNT" => 5,
                                 "SORT_BY1" => "SORT",
                                 "SORT_ORDER1" => "ASC",
                                 "CACHE_TYPE" => "A",

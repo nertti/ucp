@@ -16,6 +16,7 @@ $catalog = new UcpServicesCatalog(
 $view = $catalog->view($_GET);
 $assetUrl = $templateFolder;
 Asset::getInstance()->addCss($assetUrl . '/catalog.css');
+Asset::getInstance()->addCss(SITE_TEMPLATE_PATH . '/dist/css/service-card.css');
 Asset::getInstance()->addJs($assetUrl . '/catalog.js');
 UcpServiceForm::addAssets();
 ?>

@@ -70,59 +70,30 @@ $assetPath = $templateFolder . '/assets/';
                 </div>
             </div>
             <ul class="home-popular-services__track" id="home-popular-services-track" data-carousel-track>
-                <?php foreach ($arResult['ITEMS'] as $item): ?>
-                    <?php
+                <?php
+                $cardWords = [];
+                $cardQuery = null;
+                foreach ($arResult['ITEMS'] as $item) {
                     $this->AddEditAction($item['ID'], $item['EDIT_LINK'], CIBlock::GetArrayByID($item['IBLOCK_ID'], 'ELEMENT_EDIT'));
-                    $url = $item['DETAIL_PAGE_URL'];
-                    $name = trim($item['~NAME'] ?? $item['NAME']);
                     $direction = $item['HOME_DIRECTION'];
-                    $iconName = $direction['TILE_DESIGN'][1] ?? 'lucide:briefcase-business';
-                    $formButton = UcpServiceForm::buttonLabel($item['PROPERTIES']);
-                    if (strtolower($direction['CODE'] ?? '') === 'ispytatelnaya-deyatelnost') {
-                        $iconName = 'famicons:flask-outline';
-                    }
-                    ?>
-                    <li class="home-service-card" id="<?= $this->GetEditAreaId($item['ID']) ?>">
-                        <div class="home-service-card__cover">
-                            <?= ucpResponsiveImage(
-                                $item['PREVIEW_PICTURE'] ?: $item['DETAIL_PICTURE'],
-                                [360, 720],
-                                '(max-width: 530px) 100vw, (max-width: 740px) 50vw, (max-width: 980px) 33vw, 310px',
-                                ''
-                            ) ?>
-                            <span class="home-service-card__icon"><?= ucpSiteIcon($iconName, '26', '26') ?></span>
-                        </div>
-                        <div class="home-service-card__content">
-                            <h4 class="home-service-card__title"><?= htmlspecialcharsbx($name) ?></h4>
-                            <?php if ($item['HOME_DESCRIPTION'] !== ''): ?>
-                                <p class="home-service-card__description"><?= htmlspecialcharsbx($item['HOME_DESCRIPTION']) ?></p>
-                            <?php endif; ?>
-                            <?php if ($item['HOME_TAGS']): ?>
-                                <ul class="home-service-card__tags">
-                                    <?php foreach ($item['HOME_TAGS'] as $tag): ?>
-                                        <li>#<?= htmlspecialcharsbx(ltrim($tag, '#')) ?></li>
-                                    <?php endforeach; ?>
-                                </ul>
-                            <?php endif; ?>
-                            <div class="home-service-card__actions">
-                                <?php if ($formButton !== ''): ?>
-                                    <button type="button" class="home-service-card__button home-service-card__registration"
-                                            data-service-form="<?= (int)$item['ID'] ?>" aria-haspopup="dialog"
-                                            aria-label="<?= htmlspecialcharsbx($formButton . ' — ' . $name) ?>">
-                                        <?= ucpSiteIcon('lsicon:calendar-outline', '19', '19') ?>
-                                        <span><?= htmlspecialcharsbx($formButton) ?></span>
-                                    </button>
-                                <?php endif; ?>
-                                <a class="home-service-card__button home-service-card__link<?= $formButton !== '' ? ' home-service-card__button--secondary' : '' ?>"
-                                   href="<?= htmlspecialcharsbx($url) ?>"
-                                   aria-label="<?= htmlspecialcharsbx('Подробнее об услуге «' . $name . '»') ?>">
-                                    <?= ucpSiteIcon('lucide:external-link', '16', '16') ?>
-                                    <span>Подробнее</span>
-                                </a>
-                            </div>
-                        </div>
-                    </li>
-                <?php endforeach; ?>
+                    $iconName = strtolower($direction['CODE'] ?? '') === 'ispytatelnaya-deyatelnost'
+                        ? 'famicons:flask-outline' : ($direction['TILE_DESIGN'][1] ?? '');
+                    $card = [
+                        'id' => $item['ID'],
+                        'name' => trim($item['~NAME'] ?? $item['NAME']),
+                        'url' => $item['DETAIL_PAGE_URL'],
+                        'picture' => ($item['PREVIEW_PICTURE'] ?? null) ?: ($item['DETAIL_PICTURE'] ?? null),
+                        'icon' => '',
+                        'iconName' => $iconName,
+                        'badge' => (string)($item['PROPERTIES']['TAG']['~VALUE'] ?? $item['PROPERTIES']['TAG']['VALUE'] ?? ''),
+                        'description' => $item['HOME_DESCRIPTION'],
+                        'tags' => $item['HOME_TAGS'],
+                        'formButton' => UcpServiceForm::buttonLabel($item['PROPERTIES']),
+                    ];
+                    $editId = $this->GetEditAreaId($item['ID']);
+                    require $_SERVER['DOCUMENT_ROOT'] . '/include/services/card.php';
+                }
+                ?>
             </ul>
         </section>
     <?php endif; ?>

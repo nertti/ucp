@@ -149,62 +149,16 @@ $path = $view['path'];
             <p class="catalog-empty">По вашему запросу ничего не найдено. <a href="/services/" data-catalog-link="reset">Сбросить фильтры</a></p>
         <?php else: ?>
             <ul class="services__list">
-                <?php foreach ($view['items'] as $item):
-                    $linkTag = $item['url'] === '' ? 'div' : 'a';
-                    $href = $item['url'] === '' ? '' : ' href="' . $e($item['url']) . '"';
-                    ?>
-                    <li class="services__list-item<?= $view['words'] ? ' search-matched-result' : '' ?>" data-service-id="<?= $item['id'] ?>">
-                        <?php if ($item['picture'] !== '' || $item['icon'] !== '' || $item['iconName'] !== '' || $item['badge'] !== ''): ?>
-                            <<?= $linkTag . $href ?> class="services__list-item-img" <?= $href ? 'aria-label="' . $e($item['name']) . '"' : '' ?>>
-                                <?php if ($item['picture'] !== ''): ?>
-                                    <img src="<?= $e($item['picture']) ?>" alt="" loading="lazy" decoding="async">
-                                <?php endif; ?>
-                                <span class="services__list-item-badge">
-                                    <?php if ($item['icon'] !== '' || $item['iconName'] !== ''): ?>
-                                        <span class="icon">
-                                            <?php if ($item['icon'] !== ''): ?>
-                                                <img src="<?= $e($item['icon']) ?>" alt="">
-                                            <?php else: ?>
-                                                <iconify-icon icon="<?= $e($item['iconName']) ?>" aria-hidden="true"></iconify-icon>
-                                            <?php endif; ?>
-                                        </span>
-                                    <?php endif; ?>
-                                    <?php if ($item['badge'] !== ''): ?><span class="label"><?= $e($item['badge']) ?></span><?php endif; ?>
-                                </span>
-                            </<?= $linkTag ?>>
-                        <?php endif; ?>
-                        <div class="services__list-item-info">
-                            <<?= $linkTag . $href ?> class="services__list-item-info-content">
-                                <h4><?= UcpSearchText::highlight($item['name'], $view['words']) ?></h4>
-                                <?php if ($item['description'] !== ''): ?><p><?= UcpSearchText::highlight($item['description'], $view['words']) ?></p><?php endif; ?>
-                            </<?= $linkTag ?>>
-                            <?php if ($item['tags']): ?>
-                                <ul class="hashtags">
-                                    <?php foreach ($item['tags'] as $id => $name): ?>
-                                        <li class="hashtags__item"><a href="<?= $e(UcpServicesCatalog::url($query, ['tag' => $id, 'page' => ''])) ?>" data-catalog-link="tag-<?= $item['id'] ?>-<?= $e($id) ?>">#<?= UcpSearchText::highlight($name, $view['words']) ?></a></li>
-                                    <?php endforeach; ?>
-                                </ul>
-                            <?php endif; ?>
-                            <?php if ($item['formButton'] !== '' || $href): ?>
-                                <div class="services__list-item-bottom">
-                                    <?php if ($item['formButton'] !== ''): ?>
-                                        <button type="button" class="button-blue" data-service-form="<?= $item['id'] ?>"
-                                                aria-haspopup="dialog" aria-label="<?= $e($item['formButton'] . ' — ' . $item['name']) ?>">
-                                            <span><?= $e($item['formButton']) ?></span>
-                                            <?= ucpSiteIcon('lsicon:calendar-outline', '18', '18') ?>
-                                        </button>
-                                    <?php endif; ?>
-                                    <?php if ($href): ?>
-                                        <a<?= $href ?> class="button-border" aria-label="<?= $e('Подробнее об услуге «' . $item['name'] . '»') ?>">
-                                            <span>Подробнее</span>
-                                            <?= ucpSiteIcon('lucide:chevron-right', '18', '18') ?>
-                                        </a>
-                                    <?php endif; ?>
-                                </div>
-                            <?php endif; ?>
-                        </div>
-                    </li>
-                <?php endforeach; ?>
+                <?php
+                $cardWords = $view['words'];
+                $cardQuery = $query;
+                $editId = '';
+                foreach ($view['items'] as $item) {
+                    $card = $item;
+                    $card['picture'] = ['SRC' => $item['picture']];
+                    require $_SERVER['DOCUMENT_ROOT'] . '/include/services/card.php';
+                }
+                ?>
             </ul>
             <?php if ($view['pageCount'] > 1) require __DIR__ . '/catalog-pagination.php'; ?>
         <?php endif; ?>

@@ -4,6 +4,8 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
+require_once $_SERVER['DOCUMENT_ROOT'] . '/include/services/catalog.php';
+
 $directions = [
     'obrazovatelnye-i-prosvetitelskie-uslugi' => ['education.webp', 'streamline-plump:graduation-cap'],
     'prosvetitelskie-uslugi' => ['outreach.webp', 'lucide:book-open'],
@@ -66,33 +68,14 @@ foreach ($arResult['ITEMS'] as &$item) {
     }
     $item['HOME_DIRECTION'] = $section;
 
-    $text = ($item['~PREVIEW_TEXT'] ?? '') ?: ($item['~DETAIL_TEXT'] ?? '');
-    $text = preg_replace('~<(video|script|style)\b[^>]*>.*?</\1>~is', '', $text);
-    $text = preg_replace('~<br\b[^>]*>|</(?:p|li|div)>~i', "\n", $text);
-    $text = trim(html_entity_decode(strip_tags($text), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
-    if ($text === '') {
-        $content = $item['PROPERTIES']['CONTENT']['~VALUE'] ?? $item['PROPERTIES']['CONTENT']['VALUE'] ?? '';
-        $content = json_decode((string)$content, true);
-        foreach ($content['blocks'] ?? [] as $block) {
-            if (($block['name'] ?? '') === 'text' && is_string($block['value'] ?? null)) {
-                $text = trim(html_entity_decode(strip_tags($block['value']), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
-                if ($text !== '') {
-                    break;
-                }
-            }
-        }
-    }
-    $item['HOME_DESCRIPTION'] = preg_replace('/\s+/u', ' ', $text);
-
-    $tags = [];
-    foreach ((array)($item['PROPERTIES']['TAGS']['VALUE'] ?? []) as $tagId) {
-        if (!empty($tagNames[$tagId])) {
-            $tags[] = $tagNames[$tagId];
-        }
-    }
-    if ($section) {
-        array_unshift($tags, $section['NAME']);
-    }
-    $item['HOME_TAGS'] = array_slice(array_unique($tags), 0, 2);
+    $preview = UcpSearchText::paragraphs($item['~PREVIEW_TEXT'] ?? '');
+    $detail = UcpSearchText::paragraphs($item['~DETAIL_TEXT'] ?? '');
+    $content = $item['PROPERTIES']['CONTENT']['~VALUE'] ?? $item['PROPERTIES']['CONTENT']['VALUE'] ?? '';
+    $item['HOME_DESCRIPTION'] = mb_strimwidth(implode(' ', $preview ?: ($detail ?: UcpSearchText::editorParagraphs($content))), 0, 170, '…', 'UTF-8');
+    $item['HOME_TAGS'] = UcpServicesCatalog::serviceTags(
+        (array)($item['PROPERTIES']['TAGS']['VALUE'] ?? []),
+        (string)($item['~TAGS'] ?? $item['TAGS'] ?? ''),
+        $tagNames
+    );
 }
 unset($item);

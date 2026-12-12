@@ -188,70 +188,6 @@
 
 .service-catalog .services__list-wrapper { gap: 40px; }
 .service-catalog .services__list { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.service-catalog .services__list-item { display: flex; flex-direction: column; min-width: 0; }
-.service-catalog .services__list-item-img { display: block; min-height: 58px; background: #edf2f8; }
-.service-catalog .services__list-item-info { flex: 1; overflow-wrap: anywhere; }
-.service-catalog .services__list-item-bottom {
-    container: service-card-actions / inline-size;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 8px;
-    padding-top: 16px;
-    border-top: 1px solid var(--greyLight);
-}
-.service-catalog .services__list-item-bottom :is(.button-blue, .button-border) {
-    flex: 1 1 max-content;
-    min-width: 0;
-    max-width: 100%;
-    min-height: 48px;
-    padding: 12px;
-    gap: 8px;
-    text-align: left;
-    transition: background-color .3s ease, color .3s ease;
-}
-@container service-card-actions (max-width: 260px) {
-    .service-catalog .services__list-item-bottom :is(.button-blue, .button-border) {
-        padding-inline: 4px;
-    }
-}
-.service-catalog .services__list-item-bottom span { font-size: 12px; line-height: 22px; }
-.service-catalog .services__list-item-bottom :is(.site-icon, iconify-icon) { flex-shrink: 0; }
-.service-catalog .services__list-item-bottom .button-border {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--greyDark);
-    background-color: var(--lightBlue);
-    border: 1px solid var(--greyLight);
-    border-radius: 8px;
-}
-.service-catalog .services__list-item-bottom .button-border span {
-    font-family: Montserrat, sans-serif;
-    font-weight: 500;
-}
-.service-catalog .services__list-item-bottom .button-border :is(.site-icon, iconify-icon) {
-    transition: transform .3s ease;
-}
-@media (any-hover: hover) {
-    .service-catalog .services__list-item-bottom .button-blue[data-service-form]:hover :is(.site-icon, iconify-icon) {
-        transform: none;
-    }
-    .service-catalog .services__list-item-bottom .button-border:hover {
-        background-color: var(--blueLight);
-        color: var(--white);
-    }
-    .service-catalog .services__list-item-bottom .button-border:hover :is(.site-icon, iconify-icon) {
-        transform: translateX(3px);
-    }
-}
-.service-catalog .services__list-item-bottom :is(.button-blue, .button-border):focus-visible {
-    outline: 2px solid var(--blueLight);
-    outline-offset: 2px;
-}
-.service-catalog .services__list-item-badge { padding: 0 9px 0 0; gap: 6px; }
-.service-catalog .services__list-item-badge .label { margin-inline-start: auto; overflow-wrap: anywhere; }
-.service-catalog .services__list-item-badge .icon iconify-icon { font-size: 30px; color: #fff; }
 .service-catalog .catalog-results-header { width: 100%; display: flex; align-items: baseline; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
 .service-catalog .catalog-results-header a { color: var(--blue); text-decoration: underline; }
 .service-catalog .catalog-active-tags { width: 100%; }
@@ -385,18 +321,6 @@ html:has(.catalog-category[open]) { overflow: hidden; }
 @media (max-width: 650px) {
     .service-catalog .services__list { grid-template-columns: minmax(0, 1fr); }
     .service-catalog .services__list-wrapper { gap: 16px; }
-    .service-catalog .services__list-item { border-radius: 8px; }
-    .service-catalog .services__list-item-img { border-radius: 8px 8px 0 0; }
-    .service-catalog .services__list-item-img > img { aspect-ratio: 343 / 193; }
-    .service-catalog .services__list-item-info { padding: 10px; }
-    .service-catalog .services__list-item-info-content h4 { font-size: 14px; line-height: 18px; }
-    .service-catalog .services__list-item-info-content p { font-size: 12px; line-height: 16px; }
-    .service-catalog .services__list-item-bottom :is(.button-blue, .button-border) { min-height: 46px; }
-    .service-catalog .services__list-item-bottom span { line-height: 20px; }
-    .service-catalog .services__list-item-badge { padding-inline-end: 4px; }
-    .service-catalog .services__list-item-badge .icon { width: 40px; height: 40px; border-radius: 0 0 8px; }
-    .service-catalog .services__list-item-badge .icon img { width: 27px; height: 27px; }
-    .service-catalog .services__list-item-badge .label { padding: 6px; font-size: 10px; line-height: 14px; }
 }
 
 @media (max-width: 600px) {

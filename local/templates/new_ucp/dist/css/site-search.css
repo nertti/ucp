@@ -170,7 +170,7 @@
 }
 
 .news-search-form + .news__list-wrapper .search-matched-result :is(h5, p),
-.service-catalog .search-matched-result .services__list-item-info-content :is(h4, p) {
+.service-catalog .search-matched-result .service-card__text :is(h4, p) {
     display: block;
     overflow-wrap: anywhere;
 }

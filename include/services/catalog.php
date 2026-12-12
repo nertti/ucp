@@ -148,17 +148,7 @@ final class UcpServicesCatalog
                 }
             }
             $props = $row['PROPERTIES'];
-            $tags = [];
-            foreach ((array)($props['TAGS']['VALUE'] ?? []) as $tag) {
-                if ($tag !== '' && $tag !== false) {
-                    $tags[(string)$tag] = $this->tags[(string)$tag] ?? (string)$tag;
-                }
-            }
-            foreach (preg_split('/\s*,\s*/u', trim((string)$row['TAGS']), -1, PREG_SPLIT_NO_EMPTY) ?: [] as $tag) {
-                if (!in_array($tag, $tags, true)) {
-                    $tags['text:' . $tag] = $tag;
-                }
-            }
+            $tags = self::serviceTags((array)($props['TAGS']['VALUE'] ?? []), (string)$row['TAGS'], $this->tags);
             $this->tags += $tags;
             $form = $this->listValues($props['CATALOG_FORM'] ?? []);
             $city = $this->listValues($props['CATALOG_CITY'] ?? []);
@@ -318,6 +308,22 @@ final class UcpServicesCatalog
         $tagName = $this->tags[$tag] ?? $tag;
 
         return compact('path', 'levels', 'items', 'count', 'page', 'pageCount', 'queryState', 'search', 'words', 'tag', 'tagName', 'institute', 'sort');
+    }
+
+    public static function serviceTags(array $ids, string $text, array $names): array
+    {
+        $tags = [];
+        foreach ($ids as $id) {
+            if ($id !== '' && $id !== false) {
+                $tags[(string)$id] = $names[(string)$id] ?? (string)$id;
+            }
+        }
+        foreach (preg_split('/\s*,\s*/u', trim($text), -1, PREG_SPLIT_NO_EMPTY) ?: [] as $tag) {
+            if (!in_array($tag, $tags, true)) {
+                $tags['text:' . $tag] = $tag;
+            }
+        }
+        return $tags;
     }
 
     public static function url(array $query = [], array $changes = []): string
