@@ -16,8 +16,11 @@ if (!Loader::includeModule('iblock')) {
 $filterName = 'arrFilter';
 
 require_once $_SERVER['DOCUMENT_ROOT'] . '/include/news/search.php';
-$newsState = UcpNewsSearch::state(array_replace($_GET, $_POST));
+require_once $_SERVER['DOCUMENT_ROOT'] . '/include/news/cache.php';
+$newsRequest = array_replace($_GET, $_POST);
+$newsState = UcpNewsSearch::state($newsRequest);
 $GLOBALS[$filterName] = UcpNewsSearch::filter(UcpNewsSearch::IBLOCK_ID, $newsState);
+$cacheList = UcpNewsCache::canCacheList(UcpNewsSearch::IBLOCK_ID, $newsState, $newsRequest);
 ?>
 <?php $APPLICATION->IncludeComponent(
         "bitrix:news.list",
@@ -30,10 +33,10 @@ $GLOBALS[$filterName] = UcpNewsSearch::filter(UcpNewsSearch::IBLOCK_ID, $newsSta
                 "AJAX_OPTION_HISTORY" => "N",
                 "AJAX_OPTION_JUMP" => "N",
                 "AJAX_OPTION_STYLE" => "Y",
-                "CACHE_FILTER" => "N",
+                "CACHE_FILTER" => $cacheList ? "Y" : "N",
                 "CACHE_GROUPS" => "Y",
-                "CACHE_TIME" => "36000000",
-                "CACHE_TYPE" => "N",
+                "CACHE_TIME" => UcpNewsCache::LIST_TTL,
+                "CACHE_TYPE" => $cacheList ? "Y" : "N",
                 "CHECK_DATES" => "Y",
                 "DETAIL_URL" => "",
                 "DISPLAY_BOTTOM_PAGER" => "Y",

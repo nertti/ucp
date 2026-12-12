@@ -1,0 +1,102 @@
+<?php
+
+use Bitrix\Main\Application;
+use Bitrix\Main\Data\Cache;
+use Bitrix\Main\Loader;
+
+final class UcpNewsCache
+{
+    public const LIST_TTL = 300;
+    private const FILTER_OPTIONS_TTL = 300;
+
+    public static function filterOptions(int $iblockId): array
+    {
+        global $USER;
+
+        if (!Loader::includeModule('iblock')) {
+            return ['category' => [], 'section' => []];
+        }
+
+        // The section query respects the visitor's permissions.
+        if ($USER->IsAuthorized()) {
+            return self::loadFilterOptions($iblockId);
+        }
+
+        $cachePath = '/ucp/news/filter-options/' . SITE_ID . '/' . $iblockId;
+        $cache = Cache::createInstance();
+        $cache->noOutput();
+        if (!$cache->startDataCache(self::FILTER_OPTIONS_TTL, 'v1', $cachePath)) {
+            return $cache->getVars();
+        }
+
+        $taggedCache = defined('BX_COMP_MANAGED_CACHE') ? Application::getInstance()->getTaggedCache() : null;
+        $taggedCache?->startTagCache($cachePath);
+        try {
+            $options = self::loadFilterOptions($iblockId);
+            $taggedCache?->registerTag('iblock_id_' . $iblockId);
+        } catch (\Throwable $error) {
+            $taggedCache?->abortTagCache();
+            $cache->abortDataCache();
+            throw $error;
+        }
+        $taggedCache?->endTagCache();
+        $cache->endDataCache($options);
+
+        return $options;
+    }
+
+    public static function canCacheList(int $iblockId, array $state, array $request, ?array $filterOptions = null): bool
+    {
+        global $USER, $NavNum;
+
+        if ($USER->IsAuthorized()) {
+            return false;
+        }
+
+        $pageKey = 'PAGEN_' . ((int)$NavNum + 1);
+        if (array_diff_key($request, $state + [$pageKey => true])) {
+            return false;
+        }
+
+        $active = array_filter($state, static fn($value) => $value !== '' && $value !== []);
+        if ($active) {
+            $field = array_key_first($active);
+            if (count($active) !== 1 || !in_array($field, ['category', 'section'], true) || count($active[$field]) !== 1) {
+                return false;
+            }
+            $filterOptions ??= self::filterOptions($iblockId);
+            if (!isset($filterOptions[$field][$active[$field][0]])) {
+                return false;
+            }
+        }
+
+        // Bitrix can restore a different page number from the visitor's session.
+        $navigation = CDBResult::GetNavParams(['bShowAll' => false]);
+        return $navigation['PAGEN'] === 1;
+    }
+
+    private static function loadFilterOptions(int $iblockId): array
+    {
+        $categories = [];
+        $property = CIBlockProperty::GetList([], ['IBLOCK_ID' => $iblockId, 'CODE' => 'CATEGORY'])->Fetch();
+        if ($property) {
+            $categoryRows = CIBlockPropertyEnum::GetList(['SORT' => 'ASC'], ['PROPERTY_ID' => $property['ID']]);
+            while ($category = $categoryRows->GetNext()) {
+                $categories[$category['ID']] = $category;
+            }
+        }
+
+        $sections = [];
+        $sectionRows = CIBlockSection::GetList(
+            ['SORT' => 'ASC', 'NAME' => 'ASC'],
+            ['IBLOCK_ID' => $iblockId, 'ACTIVE' => 'Y', 'DEPTH_LEVEL' => 1],
+            false,
+            ['ID', 'NAME']
+        );
+        while ($section = $sectionRows->GetNext()) {
+            $sections[$section['ID']] = $section;
+        }
+
+        return ['category' => $categories, 'section' => $sections];
+    }
+}

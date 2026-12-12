@@ -6,9 +6,41 @@ final class UcpNewsSearch
 {
     public const IBLOCK_ID = 2;
 
+    public static function tags(): array
+    {
+        static $tags = null;
+        if ($tags !== null) {
+            return $tags;
+        }
+        if (!\Bitrix\Main\Loader::includeModule('highloadblock')) {
+            return $tags = [];
+        }
+
+        $cache = \Bitrix\Main\Data\Cache::createInstance();
+        $cache->noOutput();
+        if (!$cache->startDataCache(300, 'v1', '/ucp/news/tags')) {
+            return $tags = $cache->getVars();
+        }
+
+        try {
+            $rows = getHLData('TagsNews', [], ['UF_XML_ID', 'UF_NAME'], ['UF_NAME' => 'ASC']);
+        } catch (\Throwable $error) {
+            $cache->abortDataCache();
+            throw $error;
+        }
+
+        $tags = array_column($rows, 'UF_NAME', 'UF_XML_ID');
+        $cache->endDataCache($tags);
+
+        return $tags;
+    }
+
     public static function state(array $input): array
     {
-        $state = ['search' => UcpSearchText::query($input['search'] ?? '')];
+        $state = [
+            'search' => UcpSearchText::query($input['search'] ?? ''),
+            'tag_search' => UcpSearchText::query($input['tag_search'] ?? ''),
+        ];
         foreach (['category', 'section', 'tag', 'project', 'is-project'] as $key) {
             $values = [];
             foreach (array_slice((array)($input[$key] ?? []), 0, 100) as $value) {
@@ -25,6 +57,10 @@ final class UcpNewsSearch
             }
             $state[$key] = array_values(array_unique($values));
         }
+        if ($state['tag_search'] !== '') {
+            $state['tag'] = [];
+        }
+
         foreach (['date_from', 'date_to'] as $key) {
             $date = is_string($input[$key] ?? null) ? $input[$key] : '';
             $parsed = preg_match('/^\d{4}-\d{2}-\d{2}$/D', $date) ? DateTimeImmutable::createFromFormat('!Y-m-d', $date) : false;
@@ -34,6 +70,12 @@ final class UcpNewsSearch
             [$state['date_from'], $state['date_to']] = [$state['date_to'], $state['date_from']];
         }
         return $state;
+    }
+
+    public static function query(array $state): string
+    {
+        $query = $state['tag_search'] ?? '';
+        return $query !== '' ? $query : ($state['search'] ?? '');
     }
 
     public static function url(array $state, array $changes = []): string
@@ -62,14 +104,34 @@ final class UcpNewsSearch
         if ($to !== '') {
             $filter['<DATE_ACTIVE_FROM'] = ConvertTimeStamp((new DateTimeImmutable($to))->modify('+1 day')->getTimestamp(), 'FULL');
         }
-        $words = UcpSearchText::words($state['search']);
-        if ($state['search'] !== '') {
-            $ids = [];
-            foreach (self::find($iblockId, $words, $filter) as $row) {
-                $ids[] = (int)$row['ID'];
+        $query = self::query($state);
+        if ($query === '') {
+            return $filter;
+        }
+
+        $words = UcpSearchText::words($query);
+        $ids = [];
+        foreach (self::find($iblockId, $words, $filter) as $row) {
+            $ids[] = (int)$row['ID'];
+        }
+
+        $matchedTags = [];
+        if ($words && !$state['tag']) {
+            foreach (self::tags() as $id => $label) {
+                if (UcpSearchText::matches(UcpSearchText::normalize($label), $words)) {
+                    $matchedTags[] = (string)$id;
+                }
             }
+        }
+
+        if ($ids && $matchedTags) {
+            $filter[] = ['LOGIC' => 'OR', ['ID' => $ids], ['=PROPERTY_TAGS' => $matchedTags]];
+        } elseif ($matchedTags) {
+            $filter['=PROPERTY_TAGS'] = $matchedTags;
+        } else {
             $filter['ID'] = $ids ?: [-1];
         }
+
         return $filter;
     }
 

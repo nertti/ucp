@@ -16,7 +16,7 @@ if (!defined("B_PROLOG_INCLUDED") || B_PROLOG_INCLUDED !== true) {
 $this->setFrameMode(true);
 require_once $_SERVER['DOCUMENT_ROOT'] . '/include/news/search.php';
 $newsState = $arParams['NEWS_FILTER_STATE'] ?? UcpNewsSearch::state([]);
-$words = UcpSearchText::words($newsState['search']);
+$words = UcpSearchText::words(UcpNewsSearch::query($newsState));
 ?>
 <?php if (!empty($arResult["ITEMS"])): ?>
     <ul class="news__list">
@@ -60,13 +60,17 @@ $words = UcpSearchText::words($newsState['search']);
                         <ul class="hashtags">
                             <?php foreach ($arItem['HASHTAGS']['TAGS'] as $hashtagTag): ?>
                                 <li class="hashtags__item">
+                                    <?php $tagId = (string)$hashtagTag['UF_XML_ID']; ?>
                                     <a
                                             class="news-filter-tag"
-                                            data-tag="<?= htmlspecialcharsbx($hashtagTag['UF_XML_ID']) ?>"
+                                            data-tag="<?= htmlspecialcharsbx($tagId) ?>"
                                             data-name="<?= htmlspecialcharsbx($hashtagTag['NAME']) ?>"
-                                            href="<?= htmlspecialcharsbx(UcpNewsSearch::url($newsState, ['tag' => array_values(array_unique([...$newsState['tag'], (string)$hashtagTag['UF_XML_ID']]))])) ?>"
+                                            href="<?= htmlspecialcharsbx(UcpNewsSearch::url($newsState, [
+                                                'tag' => in_array($tagId, $newsState['tag'], true) ? [] : [$tagId],
+                                                'tag_search' => '',
+                                            ])) ?>"
                                     >
-                                        #<?= htmlspecialcharsbx($hashtagTag['NAME']) ?>
+                                        #<?= UcpSearchText::highlight($hashtagTag['NAME'], $words) ?>
                                     </a>
                                 </li>
                             <?php endforeach; ?>
@@ -97,7 +101,9 @@ $words = UcpSearchText::words($newsState['search']);
                                 <a
                                         class="news-filter-project"
                                         data-is-project="126"
-                                        href="?is-project=126"
+                                        href="<?= htmlspecialcharsbx(UcpNewsSearch::url($newsState, [
+                                            'is-project' => in_array('126', $newsState['is-project'], true) ? [] : ['126'],
+                                        ])) ?>"
                                 >
                                     #Проект
                                 </a>

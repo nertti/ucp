@@ -1,63 +1,7 @@
 <?php
 
-use Bitrix\Main\Loader;
-
-if (!Loader::includeModule('iblock')) {
-    return;
-}
-
-$iblockId = (int)$arParams['IBLOCK_ID'];
-
-// Получаем ID свойства CATEGORY
-$categoryPropertyId = 0;
-
-$propertyRes = CIBlockProperty::GetList(
-        [],
-        [
-                'IBLOCK_ID' => $iblockId,
-                'CODE' => 'CATEGORY',
-        ]
-);
-
-if ($property = $propertyRes->Fetch()) {
-    $categoryPropertyId = (int)$property['ID'];
-}
-
-// Получаем значения CATEGORY
-$categories = [];
-
-if ($categoryPropertyId) {
-    $enumRes = CIBlockPropertyEnum::GetList(
-            ['SORT' => 'ASC'],
-            ['PROPERTY_ID' => $categoryPropertyId]
-    );
-
-    while ($enum = $enumRes->GetNext()) {
-        $categories[] = $enum;
-    }
-}
-
-// Получаем разделы первого уровня
-$sections = [];
-
-$sectionRes = CIBlockSection::GetList(
-        ['SORT' => 'ASC', 'NAME' => 'ASC'],
-        [
-                'IBLOCK_ID' => $iblockId,
-                'ACTIVE' => 'Y',
-                'DEPTH_LEVEL' => 1,
-        ],
-        false,
-        [
-                'ID',
-                'NAME',
-                'SORT',
-        ]
-);
-
-while ($section = $sectionRes->GetNext()) {
-    $sections[] = $section;
-}
+$categories = $filterOptions['category'];
+$sections = $filterOptions['section'];
 ?>
 
 <div class="page__sidebar-content" data-fls-dynamic=".page__sidebar-content-mobile,950, 1">

@@ -16,8 +16,11 @@ if (!defined("B_PROLOG_INCLUDED") || B_PROLOG_INCLUDED !== true) {
 $this->setFrameMode(true);
 $filterName = $arParams['FILTER_NAME'] ?: 'arrFilter';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/include/news/search.php';
+require_once $_SERVER['DOCUMENT_ROOT'] . '/include/news/cache.php';
+$iblockId = (int)$arParams['IBLOCK_ID'];
 $newsState = UcpNewsSearch::state($_GET);
-$GLOBALS[$filterName] = UcpNewsSearch::filter((int)$arParams['IBLOCK_ID'], $newsState);
+$GLOBALS[$filterName] = UcpNewsSearch::filter($iblockId, $newsState);
+$filterOptions = UcpNewsCache::filterOptions($iblockId);
 ?>
 <main class="page">
     <div class="page__container">
@@ -86,8 +89,17 @@ $GLOBALS[$filterName] = UcpNewsSearch::filter((int)$arParams['IBLOCK_ID'], $news
             <?php
             require $_SERVER['DOCUMENT_ROOT'] . '/include/news/search-form.php';
             ?>
-            <div class="news__list-wrapper" id="news-list">
+            <div class="news__list-wrapper" id="news-list" data-page-parameter="PAGEN_<?= (int)($GLOBALS['NavNum'] ?? 0) + 1 ?>">
                 <?php
+                $cacheFilteredList = $arParams['CACHE_TYPE'] !== 'N'
+                    && $GLOBALS[$filterName] !== []
+                    && $APPLICATION->GetCurPage(false) === '/news/'
+                    && UcpNewsCache::canCacheList(
+                        $iblockId,
+                        $newsState,
+                        array_replace($_GET, $_POST),
+                        $filterOptions
+                    );
                 $APPLICATION->IncludeComponent(
                         "bitrix:news.list",
                         "",
@@ -113,8 +125,8 @@ $GLOBALS[$filterName] = UcpNewsSearch::filter((int)$arParams['IBLOCK_ID'], $news
                                 "INCLUDE_IBLOCK_INTO_CHAIN" => $arParams["INCLUDE_IBLOCK_INTO_CHAIN"],
                                 "INCLUDE_SUBSECTIONS" => "Y",
                                 "CACHE_TYPE" => $arParams["CACHE_TYPE"],
-                                "CACHE_TIME" => $arParams["CACHE_TIME"],
-                                "CACHE_FILTER" => $arParams["CACHE_FILTER"],
+                                "CACHE_TIME" => $cacheFilteredList ? UcpNewsCache::LIST_TTL : $arParams["CACHE_TIME"],
+                                "CACHE_FILTER" => $cacheFilteredList ? "Y" : "N",
                                 "CACHE_GROUPS" => $arParams["CACHE_GROUPS"],
                                 "NEWS_FILTER_STATE" => $newsState,
                                 "DISPLAY_TOP_PAGER" => $arParams["DISPLAY_TOP_PAGER"],
@@ -125,8 +137,8 @@ $GLOBALS[$filterName] = UcpNewsSearch::filter((int)$arParams['IBLOCK_ID'], $news
                                 "PAGER_DESC_NUMBERING" => $arParams["PAGER_DESC_NUMBERING"],
                                 "PAGER_DESC_NUMBERING_CACHE_TIME" => $arParams["PAGER_DESC_NUMBERING_CACHE_TIME"],
                                 "PAGER_SHOW_ALL" => $arParams["PAGER_SHOW_ALL"],
-                                "PAGER_BASE_LINK_ENABLE" => $arParams["PAGER_BASE_LINK_ENABLE"],
-                                "PAGER_BASE_LINK" => $arParams["PAGER_BASE_LINK"],
+                                "PAGER_BASE_LINK_ENABLE" => $cacheFilteredList ? "Y" : $arParams["PAGER_BASE_LINK_ENABLE"],
+                                "PAGER_BASE_LINK" => $cacheFilteredList ? UcpNewsSearch::url($newsState) : $arParams["PAGER_BASE_LINK"],
                                 "PAGER_PARAMS_NAME" => $arParams["PAGER_PARAMS_NAME"],
                                 "DISPLAY_DATE" => $arParams["DISPLAY_DATE"],
                                 "DISPLAY_NAME" => "Y",
