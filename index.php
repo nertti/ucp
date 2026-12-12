@@ -311,7 +311,7 @@ $APPLICATION->SetTitle("Университет гражданской защит
                                                     "CACHE_TYPE" => "Y",
                                                     "CACHE_TIME" => "3600",
                                                     "COMPONENT_TEMPLATE" => "main_news",
-                                                    "TEMPLATE_REVISION" => "2",
+                                                    "TEMPLATE_REVISION" => "3",
                                                     "IBLOCK_TYPE" => "news",
                                                     "SORT_BY2" => "SORT",
                                                     "SORT_ORDER2" => "ASC",

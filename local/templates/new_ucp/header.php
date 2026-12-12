@@ -25,6 +25,9 @@ $isMainPage = $APPLICATION->GetCurPage(false) === '/';
     Asset::getInstance()->addCss(SITE_TEMPLATE_PATH . '/dist/css/bvi.min.css', true);
     Asset::getInstance()->addCss(SITE_TEMPLATE_PATH . '/dist/css/site-search.css');
     Asset::getInstance()->addCss(SITE_TEMPLATE_PATH . '/dist/css/site-typography.css');
+    if ($isMainPage) {
+        Asset::getInstance()->addCss(SITE_TEMPLATE_PATH . '/dist/css/home-news.css');
+    }
     ?>
 
     <script type="module" src="<?= SITE_TEMPLATE_PATH ?>/dist/js/app9.min.js?v=<?= filemtime(__DIR__ . '/dist/js/app9.min.js') ?>"></script>

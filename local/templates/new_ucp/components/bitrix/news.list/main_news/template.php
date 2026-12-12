@@ -24,7 +24,7 @@ $this->setFrameMode(true);
                                 <span><?= $arItem['DISPLAY_ACTIVE_FROM'] ?></span>
                             </div>
                             <h4 class="title-four"><?= $arItem["NAME"] ?></h4>
-                            <div class="text-caption"><?= $arItem["TEXT"] ?></div>
+                            <div class="text-caption"><?= htmlspecialcharsbx($arItem['TEXT']) ?></div>
                         </div>
                     </a>
                 </div>
@@ -33,11 +33,11 @@ $this->setFrameMode(true);
     </div>
     <div class="home__feed-news-slider-action-mobile"></div>
     <div class="home__feed-news-slider-action" data-fls-dynamic=".home__feed-news-slider-action-mobile,1024, 1">
-        <button class="home__feed-news-slider-button-prev swiper-button-prev">
+        <button type="button" class="home__feed-news-slider-button-prev swiper-button-prev" aria-label="Предыдущая новость">
             <?= ucpSiteIcon('lucide:chevron-left', '30', '30') ?>
         </button>
         <div class="home__feed-news-slider-pagination"></div>
-        <button class="home__feed-news-slider-button-next swiper-button-next">
+        <button type="button" class="home__feed-news-slider-button-next swiper-button-next" aria-label="Следующая новость">
             <?= ucpSiteIcon('lucide:chevron-right', '30', '30') ?>
         </button>
     </div>

@@ -268,17 +268,6 @@ final class UcpServicesCatalog
             }
             return ($search === '' || $words) && UcpSearchText::matches($service['search'], $words);
         });
-        $label = 'Тег';
-        $key = 'tag';
-        $options = [];
-        foreach ($candidates as $service) {
-            $options += $service['tags'];
-        }
-        if ($tag !== '' && !isset($options[$tag])) {
-            $options[$tag] = $this->tags[$tag] ?? $tag;
-        }
-        uasort($options, [self::class, 'compareNames']);
-        $levels[] = compact('label', 'key', 'options') + ['selected' => $tag, 'automatic' => false];
         usort($matches, static function (array $a, array $b) use ($sort): int {
             $order = match ($sort) {
                 'name_asc' => self::compareNames($a['name'], $b['name']),

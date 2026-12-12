@@ -18,7 +18,7 @@ $results->NavStart(20, false, $page);
         <div class="page__content">
             <header class="page__content-header">
                 <h1 class="title-two">Расширенный поиск</h1>
-                <form class="page__content-header" action="/search/" method="get" role="search" aria-label="Расширенный поиск">
+                <form class="site-search-controls" action="/search/" method="get" role="search" aria-label="Расширенный поиск">
                     <div class="site-search-form">
                         <div class="page__sidebar-search-input">
                             <?= ucpSiteIcon('lucide:search', '18', '18') ?>
