@@ -43,6 +43,7 @@ final class UcpNewsSearch
         ];
         foreach (['category', 'section', 'tag', 'project', 'is-project'] as $key) {
             $values = [];
+            $maxLength = $key === 'project' ? 255 : 120;
             foreach (array_slice((array)($input[$key] ?? []), 0, 100) as $value) {
                 if (!is_scalar($value)) {
                     continue;
@@ -51,7 +52,7 @@ final class UcpNewsSearch
                 if (in_array($key, ['category', 'section', 'is-project'], true)) {
                     $value = (string)max(0, (int)$value);
                 }
-                if ($value !== '' && $value !== '0' && strlen($value) <= 120) {
+                if ($value !== '' && $value !== '0' && strlen($value) <= $maxLength) {
                     $values[] = $value;
                 }
             }

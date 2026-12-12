@@ -888,155 +888,68 @@ $APPLICATION->SetTitle("Университет гражданской защит
                     </div>
                 </section>
 
-                <!-- Секция: новости -->
-                <section class="home__news">
-                    <div class="home__container">
-                        <?php
-                        $APPLICATION->IncludeComponent(
-                                "bitrix:news.list",
-                                "projects",
-                                [
-                                        "IBLOCK_ID" => "83",
-                                        "NEWS_COUNT" => "10",
-                                        "SORT_BY1" => "SORT",
-                                        "SORT_ORDER1" => "ASC",
-                                        "CACHE_TYPE" => "A",
-                                        "CACHE_TIME" => "3600",
-                                        "COMPONENT_TEMPLATE" => "projects",
-                                        "TEMPLATE_REVISION" => "2",
-                                        "IBLOCK_TYPE" => "projects",
-                                        "SORT_BY2" => "SORT",
-                                        "SORT_ORDER2" => "ASC",
-                                        "FILTER_NAME" => "",
-                                        "FIELD_CODE" => [
-                                                0 => "",
-                                                1 => "",
-                                        ],
-                                        "PROPERTY_CODE" => [
-                                                0 => "TEXT",
-                                                1 => "",
-                                        ],
-                                        "CHECK_DATES" => "Y",
-                                        "DETAIL_URL" => "",
-                                        "AJAX_MODE" => "N",
-                                        "AJAX_OPTION_JUMP" => "N",
-                                        "AJAX_OPTION_STYLE" => "Y",
-                                        "AJAX_OPTION_HISTORY" => "N",
-                                        "AJAX_OPTION_ADDITIONAL" => "",
-                                        "CACHE_FILTER" => "N",
-                                        "CACHE_GROUPS" => "Y",
-                                        "PREVIEW_TRUNCATE_LEN" => "",
-                                        "ACTIVE_DATE_FORMAT" => "d.m.Y",
-                                        "SET_TITLE" => "Y",
-                                        "SET_BROWSER_TITLE" => "Y",
-                                        "SET_META_KEYWORDS" => "Y",
-                                        "SET_META_DESCRIPTION" => "Y",
-                                        "SET_LAST_MODIFIED" => "N",
-                                        "INCLUDE_IBLOCK_INTO_CHAIN" => "Y",
-                                        "ADD_SECTIONS_CHAIN" => "Y",
-                                        "HIDE_LINK_WHEN_NO_DETAIL" => "N",
-                                        "PARENT_SECTION" => "",
-                                        "PARENT_SECTION_CODE" => "",
-                                        "INCLUDE_SUBSECTIONS" => "Y",
-                                        "STRICT_SECTION_CHECK" => "N",
-                                        "PAGER_TEMPLATE" => ".default",
-                                        "DISPLAY_TOP_PAGER" => "N",
-                                        "DISPLAY_BOTTOM_PAGER" => "Y",
-                                        "PAGER_TITLE" => "Новости",
-                                        "PAGER_SHOW_ALWAYS" => "N",
-                                        "PAGER_DESC_NUMBERING" => "N",
-                                        "PAGER_DESC_NUMBERING_CACHE_TIME" => "36000",
-                                        "PAGER_SHOW_ALL" => "N",
-                                        "PAGER_BASE_LINK_ENABLE" => "N",
-                                        "SET_STATUS_404" => "N",
-                                        "SHOW_404" => "N",
-                                        "MESSAGE_404" => ""
+                <!-- Проекты -->
+                <?php
+                $APPLICATION->IncludeComponent(
+                        "bitrix:news.list",
+                        "projects",
+                        [
+                                "IBLOCK_ID" => "83",
+                                "NEWS_COUNT" => PHP_INT_MAX,
+                                "SORT_BY1" => "SORT",
+                                "SORT_ORDER1" => "ASC",
+                                "CACHE_TYPE" => "A",
+                                "CACHE_TIME" => "3600",
+                                "COMPONENT_TEMPLATE" => "projects",
+                                "TEMPLATE_REVISION" => "4",
+                                "IBLOCK_TYPE" => "projects",
+                                "SORT_BY2" => "ID",
+                                "SORT_ORDER2" => "ASC",
+                                "FILTER_NAME" => "",
+                                "FIELD_CODE" => [
+                                        0 => "",
+                                        1 => "",
                                 ],
-                                false
-                        );
-                        ?>
-                        <div class="news__recent-content">
-                            <a href="/news/?is-project=126" class="button-all">
-                                <span>Все проекты</span>
-                                <?= ucpSiteIcon('lucide:chevron-right', '24', '24') ?>
-                            </a>
-                            <ul class="news__recent">
-                                <?php
-                                global $mainNewsFilter4;
-
-                                $mainNewsFilter4 = [
-                                        '=PROPERTY_IS_PROJECT' => 126,
-                                ];
-
-                                $APPLICATION->IncludeComponent(
-                                        "bitrix:news.list",
-                                        "news_line",
-                                        [
-                                                "IBLOCK_ID" => "2",
-                                                "NEWS_COUNT" => "5",
-                                                "SORT_BY1" => "ACTIVE_FROM",
-                                                "SORT_ORDER1" => "DESC",
-                                                "CACHE_TYPE" => "Y",
-                                                "CACHE_TIME" => "3600",
-                                                "COMPONENT_TEMPLATE" => "news_line",
-                                                "TEMPLATE_REVISION" => "2",
-                                                "IBLOCK_TYPE" => "news",
-                                                "SORT_BY2" => "SORT",
-                                                "SORT_ORDER2" => "ASC",
-                                                "FILTER_NAME" => "mainNewsFilter4",
-                                                "FIELD_CODE" => [
-                                                        0 => "",
-                                                        1 => "",
-                                                ],
-                                                "PROPERTY_CODE" => [
-                                                        0 => "CATEGORY",
-                                                ],
-                                                "CHECK_DATES" => "Y",
-                                                "DETAIL_URL" => "",
-                                                "AJAX_MODE" => "N",
-                                                "AJAX_OPTION_JUMP" => "N",
-                                                "AJAX_OPTION_STYLE" => "Y",
-                                                "AJAX_OPTION_HISTORY" => "N",
-                                                "AJAX_OPTION_ADDITIONAL" => "",
-                                                "CACHE_FILTER" => "Y",
-                                                "CACHE_GROUPS" => "Y",
-                                                "PREVIEW_TRUNCATE_LEN" => "",
-                                                "ACTIVE_DATE_FORMAT" => "d.m.Y",
-                                                "SET_TITLE" => "N",
-                                                "SET_BROWSER_TITLE" => "N",
-                                                "SET_META_KEYWORDS" => "N",
-                                                "SET_META_DESCRIPTION" => "N",
-                                                "SET_LAST_MODIFIED" => "N",
-                                                "INCLUDE_IBLOCK_INTO_CHAIN" => "Y",
-                                                "ADD_SECTIONS_CHAIN" => "N",
-                                                "HIDE_LINK_WHEN_NO_DETAIL" => "N",
-                                                "PARENT_SECTION" => "",
-                                                "PARENT_SECTION_CODE" => "",
-                                                "INCLUDE_SUBSECTIONS" => "Y",
-                                                "STRICT_SECTION_CHECK" => "N",
-                                                "PAGER_TEMPLATE" => ".default",
-                                                "DISPLAY_TOP_PAGER" => "N",
-                                                "DISPLAY_BOTTOM_PAGER" => "Y",
-                                                "PAGER_TITLE" => "Новости",
-                                                "PAGER_SHOW_ALWAYS" => "N",
-                                                "PAGER_DESC_NUMBERING" => "N",
-                                                "PAGER_DESC_NUMBERING_CACHE_TIME" => "36000",
-                                                "PAGER_SHOW_ALL" => "N",
-                                                "PAGER_BASE_LINK_ENABLE" => "N",
-                                                "SET_STATUS_404" => "N",
-                                                "SHOW_404" => "N",
-                                                "MESSAGE_404" => ""
-                                        ],
-                                        false,
-                                        [
-                                                "HIDE_ICONS" => "Y"
-                                        ]
-                                );
-                                ?>
-                            </ul>
-                        </div>
-                    </div>
-                </section>
+                                "PROPERTY_CODE" => ["TAG"],
+                                "CHECK_DATES" => "Y",
+                                "DETAIL_URL" => "",
+                                "AJAX_MODE" => "N",
+                                "AJAX_OPTION_JUMP" => "N",
+                                "AJAX_OPTION_STYLE" => "Y",
+                                "AJAX_OPTION_HISTORY" => "N",
+                                "AJAX_OPTION_ADDITIONAL" => "",
+                                "CACHE_FILTER" => "N",
+                                "CACHE_GROUPS" => "Y",
+                                "PREVIEW_TRUNCATE_LEN" => "",
+                                "ACTIVE_DATE_FORMAT" => "d.m.Y",
+                                "SET_TITLE" => "Y",
+                                "SET_BROWSER_TITLE" => "Y",
+                                "SET_META_KEYWORDS" => "Y",
+                                "SET_META_DESCRIPTION" => "Y",
+                                "SET_LAST_MODIFIED" => "N",
+                                "INCLUDE_IBLOCK_INTO_CHAIN" => "Y",
+                                "ADD_SECTIONS_CHAIN" => "Y",
+                                "HIDE_LINK_WHEN_NO_DETAIL" => "N",
+                                "PARENT_SECTION" => "",
+                                "PARENT_SECTION_CODE" => "",
+                                "INCLUDE_SUBSECTIONS" => "Y",
+                                "STRICT_SECTION_CHECK" => "N",
+                                "PAGER_TEMPLATE" => ".default",
+                                "DISPLAY_TOP_PAGER" => "N",
+                                "DISPLAY_BOTTOM_PAGER" => "N",
+                                "PAGER_TITLE" => "Новости",
+                                "PAGER_SHOW_ALWAYS" => "N",
+                                "PAGER_DESC_NUMBERING" => "N",
+                                "PAGER_DESC_NUMBERING_CACHE_TIME" => "36000",
+                                "PAGER_SHOW_ALL" => "N",
+                                "PAGER_BASE_LINK_ENABLE" => "N",
+                                "SET_STATUS_404" => "N",
+                                "SHOW_404" => "N",
+                                "MESSAGE_404" => ""
+                        ],
+                        false
+                );
+                ?>
             </div>
         </div>
     </div>

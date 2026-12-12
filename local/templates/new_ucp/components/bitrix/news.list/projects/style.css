@@ -1,0 +1,29 @@
+.home__news.home-projects {
+    display: block;
+}
+
+.home-projects__preview {
+    scroll-margin-top: 80px;
+}
+
+.home-projects__list .news__recent-item:last-child {
+    display: list-item;
+}
+
+.home-projects__link {
+    overflow-wrap: anywhere;
+}
+
+.home-projects__link[aria-current="true"] p {
+    color: var(--blueLight);
+}
+
+.home-projects__link[aria-current="true"] img {
+    outline: 2px solid var(--blueLight);
+    outline-offset: -2px;
+}
+
+.home-projects__link:focus-visible {
+    outline: 2px solid var(--blue);
+    outline-offset: 2px;
+}
