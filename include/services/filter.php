@@ -40,54 +40,7 @@ $renderServiceSections = static function (int $parent) use (&$renderServiceSecti
     data-fls-dynamic=".page__sidebar-content-mobile,950,1"
 >
 
-    <div class="page__sidebar-search-content">
 
-        <p>Быстрый поиск</p>
-
-        <div class="page__sidebar-search">
-
-            <div class="page__sidebar-search-input">
-
-                <button
-                    type="button"
-                    class="page__sidebar-search-btn page__sidebar-search-btn--search" aria-label="Найти услуги"
-                >
-                    <div class="page__sidebar-search-btn-icon">
-                        <iconify-icon
-                            icon="lucide:search"
-                            width="100%"
-                            height="100%"
-                            noobserver
-                        ></iconify-icon>
-                    </div>
-                </button>
-
-                <input
-                    type="text"
-                    name="service_search" aria-label="Быстрый поиск услуг" data-catalog-side-search
-                    placeholder="Введите запрос..."
-                    autocomplete="off" maxlength="200" value="<?= htmlspecialcharsbx($view['search']) ?>"
-                />
-
-                <button
-                    type="button"
-                    class="page__sidebar-search-btn page__sidebar-search-btn--clear" aria-label="Очистить поиск"
-                >
-                    <div class="page__sidebar-search-btn-icon">
-                        <iconify-icon
-                            icon="lucide:x"
-                            width="100%"
-                            height="100%"
-                            noobserver
-                        ></iconify-icon>
-                    </div>
-                </button>
-
-            </div>
-
-        </div>
-
-    </div>
 
 
     <div data-fls-spollers class="spollers">

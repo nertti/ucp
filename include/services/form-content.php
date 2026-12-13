@@ -7,12 +7,17 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 $e = 'htmlspecialcharsbx';
 ?>
 <div class="service-request-layout" data-service-request-content>
-    <div>
-        <h2 class="title-three" id="service-request-title"><?= $e($service['name']) ?></h2>
-        <?php if ($contacts['address'] !== ''): ?>
-            <address class="service-request-address"><?= $e($contacts['address']) ?></address>
-        <?php endif; ?>
-        <p class="service-request-purpose"><?= $e($service['purpose']) ?></p>
+    <div class="service-request-main">
+        <header class="service-request-header">
+            <p class="service-request-purpose"><?= $e($service['purpose']) ?></p>
+            <h2 class="title-three" id="service-request-title"><?= $e($service['name']) ?></h2>
+            <?php if ($contacts['address'] !== ''): ?>
+                <address class="service-request-address">
+                    <?= ucpSiteIcon('mdi:map-marker', '20', '20') ?>
+                    <span><?= $e($contacts['address']) ?></span>
+                </address>
+            <?php endif; ?>
+        </header>
         <form action="/ajax/send-course-form.php" method="post" class="service-request-form">
             <?= bitrix_sessid_post() ?>
             <input type="hidden" name="service_id" value="<?= $service['id'] ?>">
@@ -24,7 +29,7 @@ $e = 'htmlspecialcharsbx';
                     $required = $field['required'] ? 'required' : '';
                     ?>
                     <div class="service-request-field" data-request-field="<?= $e($code) ?>">
-                        <label for="<?= $e($id) ?>"><?= $e($field['label']) ?><?= $required ? ' *' : '' ?></label>
+                        <label for="<?= $e($id) ?>"><?= $e($field['label']) ?><?php if ($required): ?> <span class="service-request-required" aria-hidden="true">*</span><?php endif; ?></label>
                         <?php if ($field['type'] === 'select'): ?>
                             <select class="input" id="<?= $e($id) ?>" name="<?= $e($name) ?>" <?= $required ?> aria-describedby="<?= $e($id) ?>-error">
                                 <option value="">Выберите вариант</option>
@@ -61,28 +66,53 @@ $e = 'htmlspecialcharsbx';
                 </div>
                 <span class="service-request-message" id="service-request-consent-error" data-request-error hidden></span>
             </div>
-            <button type="submit" class="button-blue"><?= $e($service['button']) ?></button>
+            <button type="submit" class="button-blue">
+                <span><?= $e($service['button']) ?></span>
+                <?= ucpSiteIcon('lucide:chevron-right') ?>
+            </button>
         </form>
     </div>
     <aside class="service-request-contacts" aria-label="Контакты университета">
-        <h3 class="title-four">Свяжитесь с нами</h3>
-        <p><?= $e($contacts['name']) ?></p>
-        <dl>
+        <div class="service-request-contacts-header">
+            <h3>Свяжитесь с нами</h3>
+            <p><?= $e($contacts['name']) ?></p>
+        </div>
+        <dl class="service-request-contacts-list">
             <?php if ($contacts['phone'] !== ''): ?>
-                <dt>Телефон</dt>
-                <dd><a href="tel:<?= $e(preg_replace('/[^+0-9]/', '', $contacts['phone'])) ?>"><?= $e($contacts['phone']) ?></a></dd>
+                <div>
+                    <dt>Телефон</dt>
+                    <dd>
+                        <?= ucpSiteIcon('carbon:phone-filled') ?>
+                        <a href="tel:<?= $e(preg_replace('/[^+0-9]/', '', $contacts['phone'])) ?>"><?= $e($contacts['phone']) ?></a>
+                    </dd>
+                </div>
             <?php endif; ?>
             <?php if ($contacts['email'] !== ''): ?>
-                <dt>Электронная почта</dt>
-                <dd><a href="mailto:<?= $e($contacts['email']) ?>"><?= $e($contacts['email']) ?></a></dd>
+                <div>
+                    <dt>Электронная почта</dt>
+                    <dd>
+                        <?= ucpSiteIcon('ic:baseline-mail') ?>
+                        <a href="mailto:<?= $e($contacts['email']) ?>"><?= $e($contacts['email']) ?></a>
+                    </dd>
+                </div>
             <?php endif; ?>
             <?php if ($contacts['hours'] !== ''): ?>
-                <dt>Режим работы</dt>
-                <dd><?= $e($contacts['hours']) ?></dd>
+                <div>
+                    <dt>Режим работы</dt>
+                    <dd>
+                        <?= ucpSiteIcon('lucide:clock') ?>
+                        <span><?= $e($contacts['hours']) ?></span>
+                    </dd>
+                </div>
             <?php endif; ?>
             <?php if ($contacts['address'] !== ''): ?>
-                <dt>Адрес</dt>
-                <dd><address class="service-request-address"><?= $e($contacts['address']) ?></address></dd>
+                <div>
+                    <dt>Адрес</dt>
+                    <dd>
+                        <?= ucpSiteIcon('mdi:map-marker') ?>
+                        <address><?= $e($contacts['address']) ?></address>
+                    </dd>
+                </div>
             <?php endif; ?>
         </dl>
     </aside>

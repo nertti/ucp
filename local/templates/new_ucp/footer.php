@@ -203,77 +203,14 @@
             </div>
         <?php else: ?>
             <div class="footer__nav _two">
-                <div data-fls-spollers="1024,max" class="spollers">
-                    <details class="spollers__item" open="">
-                        <summary class="spollers__title" tabindex="-1"><a href="#">Университет гражданской защиты</a>
-                        </summary>
-                        <div class="spollers__body">
-                            <ul>
-                                <li><a href="#">Республика Беларусь, г. Минск, 220118, ул. Машиностроителей, 25</a></li>
-                                <li><a href="#">Контактная информация</a></li>
-                            </ul>
-                        </div>
-                    </details>
-                    <details class="spollers__item" open="">
-                        <summary class="spollers__title" tabindex="-1">
-                            <a href="#">Институт теории и практики безопасности жизнедеятельности</a>
-                        </summary>
-                        <div class="spollers__body">
-                            <ul>
-                                <li><a href="#">220090, г. Минск, ул. Олешева, 2 </a></li>
-                                <li><a href="#">Контактная информация</a></li>
-                            </ul>
-                        </div>
-                    </details>
-                    <details class="spollers__item" open="">
-                        <summary class="spollers__title" tabindex="-1">
-                            <a href="#">Научно-исследовательский институт пожарной безопасности и проблем чрезвычайных
-                                ситуаций</a>
-                        </summary>
-                        <div class="spollers__body">
-                            <ul>
-                                <li><a href="#">220046, г.Минск, ул.Солтыса</a></li>
-                                <li><a href="#">Контактная информация</a></li>
-                            </ul>
-                        </div>
-                    </details>
-                    <details class="spollers__item" open="">
-                        <summary class="spollers__title" tabindex="-1">
-                            <a href="#">Институт переподготовки и повышения квалификации</a>
-                        </summary>
-                        <div class="spollers__body">
-                            <ul>
-                                <li><a href="#">202135, Минская область, Борисовский район, д. Светлая Роща, д.1</a>
-                                </li>
-                                <li><a href="#">Контактная информация</a></li>
-                            </ul>
-                        </div>
-                    </details>
-                    <details class="spollers__item" open="">
-                        <summary class="spollers__title" tabindex="-1"><a href="#">Институт профессионального
-                                образования</a></summary>
-                        <div class="spollers__body">
-                            <ul>
-                                <li><a href="#">246023, г.Гомель, проспект Речицкий 35а.</a></li>
-                                <li><a href="#">Контактная информация</a></li>
-                            </ul>
-                        </div>
-                    </details>
-                    <details class="spollers__item" open="">
-                        <summary class="spollers__title" tabindex="-1"><a href="#">Специализированный лицей</a>
-                        </summary>
-                        <div class="spollers__body">
-                            <ul>
-                                <li>
-                                    <a href="#">247006, Гомельская область, Гомельский район, Улуковский сельский совет,
-                                        п. Ильич,
-                                        ул.Н.Сковородина, д.1</a>
-                                </li>
-                                <li><a href="#">Контактная информация</a></li>
-                            </ul>
-                        </div>
-                    </details>
-                </div>
+                <?php $APPLICATION->IncludeFile(
+                        "/include/footer/inner-contacts.php",
+                        [],
+                        [
+                                "MODE" => "html",
+                                "NAME" => "контакты в подвале внутренних страниц"
+                        ]
+                ); ?>
             </div>
         <?php endif; ?>
         <div class="footer__bottom">
