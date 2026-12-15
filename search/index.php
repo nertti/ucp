@@ -15,30 +15,30 @@ $results->NavStart(20, false, $page);
 ?>
 <main class="page site-search-page">
     <div class="page__container">
+        <aside class="page__sidebar" aria-label="Баннеры">
+            <?php $APPLICATION->IncludeFile('/include/left/banners.php', [], ['MODE' => 'html']); ?>
+        </aside>
         <div class="page__content">
-            <header class="page__content-header">
-                <h1 class="title-two">Расширенный поиск</h1>
-                <form class="site-search-controls" action="/search/" method="get" role="search" aria-label="Расширенный поиск">
-                    <div class="site-search-form">
-                        <div class="page__sidebar-search-input">
-                            <?= ucpSiteIcon('lucide:search', '18', '18') ?>
-                            <input type="search" name="q" value="<?= htmlspecialcharsbx($query) ?>" maxlength="200" placeholder="Введите запрос" aria-label="Поисковый запрос">
-                        </div>
-                        <button type="submit" class="button-blue" name="type" value="<?= $category ?>"><span>Найти</span></button>
-                    </div>
-                    <nav aria-label="Разделы поиска">
-                        <ul class="tabs site-search-tabs">
-                            <?php foreach (UcpSiteSearch::CATEGORIES as $key => $label): ?>
-                                <li class="tabs__item<?= $key === $category ? ' _active' : '' ?>">
-                                    <button type="submit" name="type" value="<?= $key ?>" <?= $key === $category ? 'aria-current="page"' : '' ?>>
-                                        <span><?= $label ?></span>
-                                    </button>
-                                </li>
-                            <?php endforeach; ?>
-                        </ul>
-                    </nav>
-                </form>
-            </header>
+            <h1 class="site-search-title">Расширенный поиск</h1>
+            <form class="site-search-controls" action="/search/" method="get" role="search" aria-label="Расширенный поиск">
+                <div class="page__sidebar-search-input">
+                    <button type="submit" class="page__sidebar-search-btn" name="type" value="<?= $category ?>" aria-label="Найти">
+                        <?= ucpSiteIcon('lucide:search', '18', '18') ?>
+                    </button>
+                    <input type="search" name="q" value="<?= htmlspecialcharsbx($query) ?>" maxlength="200" placeholder="Введите запрос" aria-label="Поисковый запрос">
+                </div>
+                <nav aria-label="Разделы поиска">
+                    <ul class="site-search-tabs">
+                        <?php foreach (UcpSiteSearch::CATEGORIES as $key => $label): ?>
+                            <li>
+                                <button type="submit" name="type" value="<?= $key ?>"<?= $key === $category ? ' aria-current="page"' : '' ?>>
+                                    <?= $label ?>
+                                </button>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                </nav>
+            </form>
 
             <?php if ($results->NavRecordCount > 0): ?>
                 <ul class="site-search-results">
@@ -56,7 +56,7 @@ $results->NavStart(20, false, $page);
                 ]);
                 ?>
             <?php elseif ($query !== ''): ?>
-                <p class="text">По вашему запросу ничего не найдено.</p>
+                <p class="site-search-empty">По вашему запросу ничего не найдено</p>
             <?php endif; ?>
         </div>
     </div>
