@@ -4,6 +4,27 @@ $APPLICATION->SetPageProperty("keywords", "Услуги");
 $APPLICATION->SetPageProperty("description", "Услуги");
 $APPLICATION->SetTitle("Услуги");
 ?>
+<?php if (
+    $APPLICATION->GetShowIncludeAreas()
+    && $USER->CanDoOperation('edit_php')
+    && \Bitrix\Main\Loader::includeModule('iblock')
+): ?>
+    <?php require_once $_SERVER['DOCUMENT_ROOT'] . '/include/services/form.php'; ?>
+    <div class="page__container">
+        <?php $APPLICATION->IncludeFile(
+            '/include/services/service-request-contacts.php',
+            ['contacts' => UcpServiceForm::contacts()],
+            [
+                'MODE' => 'php',
+                'NAME' => 'Контакты в формах услуг',
+                'WORKFLOW' => false,
+                'TEMPLATE' => '',
+                'BACK_URL' => $APPLICATION->GetCurPageParam(),
+                'LANG' => LANGUAGE_ID,
+            ]
+        ); ?>
+    </div>
+<?php endif; ?>
 <?$APPLICATION->IncludeComponent(
 	"bitrix:news", 
 	"services", 

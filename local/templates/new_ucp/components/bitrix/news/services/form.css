@@ -1,3 +1,4 @@
+
 html:has(.service-request[open]) { overflow: hidden; }
 
 .service-request {
@@ -127,7 +128,7 @@ html:has(.service-request[open]) { overflow: hidden; }
 .service-request-form > button:disabled { opacity: .6; cursor: wait; }
 
 .service-request-contacts {
-    padding: var(--request-gutter);
+    padding: var(--request-gutter, 20px);
     color: var(--white, #fff);
     background: var(--blue, #0d2660);
     overflow-wrap: anywhere;

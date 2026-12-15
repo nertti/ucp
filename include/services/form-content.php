@@ -5,6 +5,10 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 
 $e = 'htmlspecialcharsbx';
+// Render the shared area first so both columns use the same contact address.
+ob_start();
+require __DIR__ . '/service-request-contacts.php';
+$contactsHtml = ob_get_clean();
 ?>
 <div class="service-request-layout" data-service-request-content>
     <div class="service-request-main">
@@ -72,48 +76,5 @@ $e = 'htmlspecialcharsbx';
             </button>
         </form>
     </div>
-    <aside class="service-request-contacts" aria-label="Контакты университета">
-        <div class="service-request-contacts-header">
-            <h3>Свяжитесь с нами</h3>
-            <p><?= $e($contacts['name']) ?></p>
-        </div>
-        <dl class="service-request-contacts-list">
-            <?php if ($contacts['phone'] !== ''): ?>
-                <div>
-                    <dt>Телефон</dt>
-                    <dd>
-                        <?= ucpSiteIcon('carbon:phone-filled') ?>
-                        <a href="tel:<?= $e(preg_replace('/[^+0-9]/', '', $contacts['phone'])) ?>"><?= $e($contacts['phone']) ?></a>
-                    </dd>
-                </div>
-            <?php endif; ?>
-            <?php if ($contacts['email'] !== ''): ?>
-                <div>
-                    <dt>Электронная почта</dt>
-                    <dd>
-                        <?= ucpSiteIcon('ic:baseline-mail') ?>
-                        <a href="mailto:<?= $e($contacts['email']) ?>"><?= $e($contacts['email']) ?></a>
-                    </dd>
-                </div>
-            <?php endif; ?>
-            <?php if ($contacts['hours'] !== ''): ?>
-                <div>
-                    <dt>Режим работы</dt>
-                    <dd>
-                        <?= ucpSiteIcon('lucide:clock') ?>
-                        <span><?= $e($contacts['hours']) ?></span>
-                    </dd>
-                </div>
-            <?php endif; ?>
-            <?php if ($contacts['address'] !== ''): ?>
-                <div>
-                    <dt>Адрес</dt>
-                    <dd>
-                        <?= ucpSiteIcon('mdi:map-marker') ?>
-                        <address><?= $e($contacts['address']) ?></address>
-                    </dd>
-                </div>
-            <?php endif; ?>
-        </dl>
-    </aside>
+    <?= $contactsHtml ?>
 </div>
