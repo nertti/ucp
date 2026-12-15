@@ -265,7 +265,7 @@ video, iframe {
     width: var(--language-button-size);
     height: var(--language-button-size);
     border-radius: 8px;
-    font: 500 16px/22px Montserrat-Medium, sans-serif;
+    font: 500 16px/22px var(--font-family);
 }
 .language-switcher__current {
     position: relative;

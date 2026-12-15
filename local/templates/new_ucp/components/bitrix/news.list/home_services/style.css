@@ -52,7 +52,7 @@
 
 .home-service-direction__title {
     overflow-wrap: anywhere;
-    font: 600 16px/1.3 Montserrat-Bold, Montserrat, sans-serif;
+    font: 600 16px/1.3 var(--font-family);
 }
 
 .home-service-direction__arrow {

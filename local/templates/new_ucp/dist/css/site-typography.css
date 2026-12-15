@@ -2,10 +2,13 @@
     font-style: italic;
 }
 
-:where(.page__content-block, .page__info-block, .page__info-group) :is(font[face], [style*="font-family" i], [style*="font:" i]) {
-    font-family: var(--font-family) !important;
+/* Legacy Bitrix pages can render editor markup directly inside the wrapper. */
+:where(.wrapper) :is(font[face], [style*="font-family" i], [style*="font:" i], [style*="font :" i]):not([aria-hidden="true"]) {
+    font-family: inherit !important;
 }
 
-form select {
+form select,
+:where(.wrapper) :is(select, optgroup, option),
+:where(.wrapper) input::file-selector-button {
     font-family: inherit;
 }

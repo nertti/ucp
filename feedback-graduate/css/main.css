@@ -2,14 +2,14 @@
     font-family: Montserrat;
     src: url("/local/templates/new_ucp/dist/assets/fonts/Montserrat-Regular.woff2") format("woff2");
     font-weight: 400;
-    font-display: optional;
+    font-display: swap;
 }
 
 @font-face {
     font-family: Montserrat;
     src: url("/local/templates/new_ucp/dist/assets/fonts/Montserrat-SemiBold.woff2") format("woff2");
     font-weight: 600;
-    font-display: optional;
+    font-display: swap;
 }
 
 body {

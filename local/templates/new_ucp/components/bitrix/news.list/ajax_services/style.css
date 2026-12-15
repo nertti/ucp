@@ -15,7 +15,7 @@
 
 .label span {
     color: #fff;
-    font-family: Montserrat-Medium, sans-serif;
+    font-family: var(--font-family);
     font-size: 14px;
     font-style: normal;
     font-weight: 500;
