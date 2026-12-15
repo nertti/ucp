@@ -47,6 +47,9 @@ Redirect 301 /ok-4 https://do.ucp.by/course/view.php?id=1523
   Options +FollowSymLinks
   RewriteEngine On
 
+  # News UI accepts one tag. Reject repeated tag[] / tag[n] before FastCGI.
+  RewriteCond %{QUERY_STRING} (^|&)tag(%5B|\[)[0-9]*(%5D|\])=.*&tag(%5B|\[)[0-9]*(%5D|\])= [NC]
+  RewriteRule ^(news(/(index\.php)?)?|ajax/news\.php)$ - [R=400,L]
 
   RewriteRule ^a/(.*)$ https://ucp.by/redirect_second.php?path=$1 [L,QSA] # редирект на тестирование (ООДО)
   

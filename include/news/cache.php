@@ -8,6 +8,51 @@ final class UcpNewsCache
 {
     public const LIST_TTL = 300;
     private const FILTER_OPTIONS_TTL = 300;
+    private const DIRECTORY_TTL = 300;
+
+    public static function tags(): array
+    {
+        return self::directory('TagsNews', 'UF_NAME', ['UF_NAME' => 'ASC']);
+    }
+
+    public static function projects(): array
+    {
+        return self::directory('projects', 'UF_NAME');
+    }
+
+    public static function icons(): array
+    {
+        return self::directory('IconsNews', 'UF_ICON');
+    }
+
+    // Fixed dictionaries only. Never create cache entries from arbitrary query strings.
+    private static function directory(string $name, string $field, array $order = []): array
+    {
+        static $loaded = [];
+        if (isset($loaded[$name])) {
+            return $loaded[$name];
+        }
+
+        $cache = Cache::createInstance();
+        $cache->noOutput();
+        if (!$cache->startDataCache(self::DIRECTORY_TTL, $name, '/ucp/news/directories/' . SITE_ID)) {
+            return $loaded[$name] = $cache->getVars();
+        }
+
+        try {
+            if (!Loader::includeModule('highloadblock')) {
+                $cache->abortDataCache();
+                return $loaded[$name] = [];
+            }
+            $rows = getHLData($name, [], ['UF_XML_ID', $field], $order);
+            $values = array_column($rows, $field, 'UF_XML_ID');
+        } catch (\Throwable $error) {
+            $cache->abortDataCache();
+            throw $error;
+        }
+        $cache->endDataCache($values);
+        return $loaded[$name] = $values;
+    }
 
     public static function filterOptions(int $iblockId): array
     {
@@ -61,11 +106,16 @@ final class UcpNewsCache
         $active = array_filter($state, static fn($value) => $value !== '' && $value !== []);
         if ($active) {
             $field = array_key_first($active);
-            if (count($active) !== 1 || !in_array($field, ['category', 'section'], true) || count($active[$field]) !== 1) {
+            if (count($active) !== 1 || !is_array($active[$field]) || count($active[$field]) !== 1) {
                 return false;
             }
-            $filterOptions ??= self::filterOptions($iblockId);
-            if (!isset($filterOptions[$field][$active[$field][0]])) {
+            $options = match ($field) {
+                'category', 'section' => ($filterOptions ?? self::filterOptions($iblockId))[$field],
+                'tag' => self::tags(),
+                'project' => self::projects(),
+                default => [],
+            };
+            if (!isset($options[$active[$field][0]])) {
                 return false;
             }
         }

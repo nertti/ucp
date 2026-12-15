@@ -1,6 +1,8 @@
 <?php
 
 require_once __DIR__ . '/../search/text.php';
+require_once __DIR__ . '/request.php';
+require_once __DIR__ . '/cache.php';
 
 final class UcpNewsSearch
 {
@@ -8,31 +10,7 @@ final class UcpNewsSearch
 
     public static function tags(): array
     {
-        static $tags = null;
-        if ($tags !== null) {
-            return $tags;
-        }
-        if (!\Bitrix\Main\Loader::includeModule('highloadblock')) {
-            return $tags = [];
-        }
-
-        $cache = \Bitrix\Main\Data\Cache::createInstance();
-        $cache->noOutput();
-        if (!$cache->startDataCache(300, 'v1', '/ucp/news/tags')) {
-            return $tags = $cache->getVars();
-        }
-
-        try {
-            $rows = getHLData('TagsNews', [], ['UF_XML_ID', 'UF_NAME'], ['UF_NAME' => 'ASC']);
-        } catch (\Throwable $error) {
-            $cache->abortDataCache();
-            throw $error;
-        }
-
-        $tags = array_column($rows, 'UF_NAME', 'UF_XML_ID');
-        $cache->endDataCache($tags);
-
-        return $tags;
+        return UcpNewsCache::tags();
     }
 
     public static function state(array $input): array
@@ -41,10 +19,10 @@ final class UcpNewsSearch
             'search' => UcpSearchText::query($input['search'] ?? ''),
             'tag_search' => UcpSearchText::query($input['tag_search'] ?? ''),
         ];
-        foreach (['category', 'section', 'tag', 'project', 'is-project'] as $key) {
+        foreach (UcpNewsRequest::LIMITS as $key => $limit) {
             $values = [];
             $maxLength = $key === 'project' ? 255 : 120;
-            foreach (array_slice((array)($input[$key] ?? []), 0, 100) as $value) {
+            foreach (array_slice((array)($input[$key] ?? []), 0, $limit) as $value) {
                 if (!is_scalar($value)) {
                     continue;
                 }

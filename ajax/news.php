@@ -1,5 +1,8 @@
 <?php
 
+require_once __DIR__ . '/../include/news/request.php';
+UcpNewsRequest::check(array_replace($_GET, $_POST));
+
 define('STOP_STATISTICS', true);
 define('NO_KEEP_STATISTIC', 'Y');
 define('NO_AGENT_STATISTIC', 'Y');

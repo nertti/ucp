@@ -10,6 +10,7 @@ require_once __DIR__ . '/../search/text.php';
 final class UcpServicesCatalog
 {
     public const PAGE_SIZE = 24;
+    private const CATALOG_TTL = 120;
     public const SORTS = [
         'popular' => 'По популярности',
         'name_asc' => 'По названию (А–Я)',
@@ -23,6 +24,41 @@ final class UcpServicesCatalog
     private array $tags = [];
 
     public function __construct(int $iblockId, string $detailUrl)
+    {
+        global $USER;
+
+        // Only share public source data. Apply filters, sorting and pagination per request.
+        if (!$USER || $USER->IsAuthorized()) {
+            $this->load($iblockId, $detailUrl);
+            return;
+        }
+
+        $path = '/ucp/services/catalog/' . SITE_ID . '/' . $iblockId;
+        $key = 'v1-' . LANGUAGE_ID . '-' . sha1($detailUrl);
+        $cache = \Bitrix\Main\Data\Cache::createInstance();
+        $cache->noOutput();
+        if (!$cache->startDataCache(self::CATALOG_TTL, $key, $path)) {
+            [$this->sections, $this->children, $this->services, $this->tags] = $cache->getVars();
+            return;
+        }
+
+        $taggedCache = defined('BX_COMP_MANAGED_CACHE')
+            ? \Bitrix\Main\Application::getInstance()->getTaggedCache()
+            : null;
+        $taggedCache?->startTagCache($path);
+        try {
+            $this->load($iblockId, $detailUrl);
+            $taggedCache?->registerTag('iblock_id_' . $iblockId);
+        } catch (\Throwable $error) {
+            $taggedCache?->abortTagCache();
+            $cache->abortDataCache();
+            throw $error;
+        }
+        $taggedCache?->endTagCache();
+        $cache->endDataCache([$this->sections, $this->children, $this->services, $this->tags]);
+    }
+
+    private function load(int $iblockId, string $detailUrl): void
     {
         $colors = [
             'obrazovatelnye-i-prosvetitelskie-uslugi' => '#123A9C',

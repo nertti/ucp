@@ -1,5 +1,10 @@
 <?php
 
+if (in_array(explode('?', $_SERVER['REQUEST_URI'] ?? '', 2)[0], ['/news', '/news/', '/news/index.php'], true)) {
+    require_once __DIR__ . '/../include/news/request.php';
+    UcpNewsRequest::check($_GET);
+}
+
 require($_SERVER["DOCUMENT_ROOT"]."/bitrix/header.php");
 
 /**
