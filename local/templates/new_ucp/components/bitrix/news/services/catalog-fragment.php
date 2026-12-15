@@ -28,7 +28,7 @@ $path = $view['path'];
                         }
                         ?>
                         <a class="services-card<?= $selected ? ' --active' : '' ?><?= $section['background'] !== '' ? ' has-background' : '' ?>"
-                           href="<?= $e($sectionUrl($selected ? 0 : $id, $selected)) ?>"
+                           href="<?= $e($sectionUrl($selected ? 0 : $id, $selected)) ?>#services-list"
                            data-catalog-link="tile-<?= $id ?>" style="<?= $e($style) ?>"
                            <?= $selected ? 'aria-current="true"' : '' ?>>
                             <span class="services-card-top">
@@ -79,7 +79,7 @@ $path = $view['path'];
                                 $selected = in_array($id, $selectedIds, true);
                                 ?>
                                 <a class="<?= $index === 0 ? 'sub-item' : 'detail-card' ?><?= $selected ? ' --active' : '' ?>"
-                                   href="<?= $e($catalog->toggleSectionUrl($view, $id)) ?>"
+                                   href="<?= $e($catalog->toggleSectionUrl($view, $id)) ?>#services-list"
                                    data-catalog-link="tile-<?= $id ?>" style="--card-bg:<?= $e($section['color']) ?>;--card-fg:<?= $e($section['foreground']) ?>"
                                    <?= $selected && count($selectedIds) === 1 ? 'aria-current="true"' : '' ?>
                                    <?= $selected ? 'aria-label="' . $e('Снять отметку: ' . $name) . '"' : '' ?>>

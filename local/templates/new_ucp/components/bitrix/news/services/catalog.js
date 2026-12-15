@@ -4,7 +4,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const form = catalog.querySelector('#service-catalog-search');
     const search = form.querySelector('[data-catalog-search]');
-    const sideSearch = catalog.querySelector('[data-catalog-side-search]');
     const sortField = form.querySelector('.catalog-sort-field');
     const sort = sortField.querySelector('[data-catalog-sort]');
     const status = catalog.querySelector('[data-catalog-status]');
@@ -69,19 +68,13 @@ document.addEventListener('DOMContentLoaded', () => {
             if (path.at(-1) === id) link.setAttribute('aria-current', 'true');
             else link.removeAttribute('aria-current');
 
-            const summary = link.closest('summary');
-            if (summary && selected) {
-                summary.parentElement.open = true;
-                summary.classList.add('--spoller-active');
-                summary.nextElementSibling.hidden = false;
-            }
+            const branch = link.nextElementSibling;
+            if (selected && branch?.matches('details')) branch.open = true;
         });
     }
 
     function updateInputs(url) {
         search.value = url.searchParams.get('search') || '';
-        sideSearch.value = search.value;
-        sideSearch.closest('.page__sidebar-search').classList.toggle('has-value', Boolean(search.value));
         clear.hidden = !search.value;
         sort.value = url.searchParams.get('sort') || 'popular';
         const sections = fragment.dataset.selectedSections.split(',').filter(Boolean);
@@ -105,10 +98,11 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function showResults(focus = false) {
+    function showResults(focus = false, animate = false) {
         const results = fragment.querySelector('[data-catalog-results]');
         if (focus) results.focus({ preventScroll: true });
-        results.scrollIntoView({ block: 'start' });
+        const behavior = animate && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto';
+        results.scrollIntoView({ block: 'start', behavior });
     }
 
     async function refresh(url, options = {}) {
@@ -148,8 +142,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 const method = options.history === 'replace' ? 'replaceState' : 'pushState';
                 history[method](null, '', canonical);
             }
-            if (options.paginate || (options.sidebar && !mobileMenu.classList.contains('_active'))) {
-                showResults(options.sidebar || restoreFocus);
+            if (options.tile || options.paginate) {
+                showResults(options.tile || restoreFocus, options.tile);
             } else if (restoreFocus && options.focusSelector) {
                 const target = catalog.querySelector(options.focusSelector) || fragment.querySelector('[data-catalog-link="reset"]');
                 target.focus({ preventScroll: true });
@@ -187,10 +181,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let searchStarted = false;
     const onSearchInput = event => {
         if (event.isComposing) return;
-        const value = event.target.value;
-        search.value = value;
-        sideSearch.value = value;
-        clear.hidden = !value;
+        clear.hidden = !search.value;
         request?.abort();
         clearTimeout(searchTimer);
         searchTimer = setTimeout(() => {
@@ -200,23 +191,14 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 300);
     };
 
-    [search, sideSearch].forEach(input => {
-        input.addEventListener('input', onSearchInput);
-        input.addEventListener('compositionend', onSearchInput);
-    });
+    search.addEventListener('input', onSearchInput);
+    search.addEventListener('compositionend', onSearchInput);
     form.addEventListener('submit', event => {
         event.preventDefault();
         applySearch(searchStarted ? 'replace' : 'push');
     });
-    sideSearch.addEventListener('keydown', event => {
-        if (event.key === 'Enter' && !event.isComposing) {
-            event.preventDefault();
-            applySearch(searchStarted ? 'replace' : 'push');
-        }
-    });
     clear.addEventListener('click', () => {
         search.value = '';
-        sideSearch.value = '';
         search.focus();
         applySearch(searchStarted ? 'replace' : 'push');
     });
@@ -245,7 +227,6 @@ document.addEventListener('DOMContentLoaded', () => {
             showResults(true);
             return;
         }
-        if (link.dataset.catalogSection) event.stopPropagation();
         const url = catalogUrl(link.href);
         const paginate = link.hasAttribute('data-catalog-page');
         if (link.dataset.catalogLink !== 'reset') {
@@ -259,7 +240,7 @@ document.addEventListener('DOMContentLoaded', () => {
         refresh(url, {
             focusSelector: key ? `[data-catalog-link="${CSS.escape(key)}"]` : '',
             paginate,
-            sidebar: link.hasAttribute('data-catalog-section'),
+            tile: Boolean(link.closest('[data-catalog-tiles]')),
         });
     });
 
