@@ -864,7 +864,7 @@ $APPLICATION->SetTitle("Университет гражданской защит
                                     'FILTER_NAME' => 'homePopularServicesFilter',
                                     'FIELD_CODE' => ['DETAIL_PICTURE', 'DETAIL_TEXT'],
                                     'PROPERTY_CODE' => ['CONTENT', 'TAGS', 'REQUEST'],
-                                    'TEMPLATE_REVISION' => '2',
+                                    'TEMPLATE_REVISION' => '3',
                                     'CHECK_DATES' => 'Y',
                                     'CACHE_TYPE' => 'A',
                                     'CACHE_TIME' => '3600',

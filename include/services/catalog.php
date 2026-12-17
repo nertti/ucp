@@ -214,16 +214,32 @@ final class UcpServicesCatalog
         }
     }
 
-    public function searchDescriptions(array $words): Generator
+    public function searchDescriptions(array $words, bool $withCards = false): Generator
     {
         foreach ($this->services as $item) {
             if ($item['url'] !== '' && UcpSearchText::matches(UcpSearchText::normalize($item['name'] . ' ' . implode(' ', $item['descriptions'])), $words)) {
-                yield [
+                $result = [
                     'name' => $item['name'], 'url' => $item['url'],
                     'excerpt' => UcpSearchText::excerpt($item['descriptions'], $words),
                 ];
+                if ($withCards) {
+                    $result['card'] = $this->withCardIcon($item) + ['excerpt' => $result['excerpt']];
+                }
+                yield $result;
             }
         }
+    }
+
+    public function cardsById(array $ids): array
+    {
+        $cards = [];
+        foreach ($ids as $id) {
+            if (isset($this->services[$id])) {
+                $cards[$id] = $this->withCardIcon($this->services[$id]);
+            }
+        }
+
+        return $cards;
     }
 
     public function view(array $query): array
@@ -354,10 +370,7 @@ final class UcpServicesCatalog
         }
         $items = array_slice($matches, ($page - 1) * self::PAGE_SIZE, self::PAGE_SIZE);
         foreach ($items as &$item) {
-            $section = $this->sections[$path[0] ?? $item['paths'][0][0] ?? 0] ?? [];
-            $item['icon'] = $section['icon'] ?? '';
-            $item['iconName'] = $section['iconName'] ?? '';
-            $item['picture'] = $this->filePath($item['picture']);
+            $item = $this->withCardIcon($item, $path[0] ?? null);
             if ($words) {
                 $item['description'] = UcpSearchText::excerpt($item['descriptions'], $words, 170);
             }
@@ -366,6 +379,12 @@ final class UcpServicesCatalog
         $tagName = $this->tags[$tag] ?? $tag;
 
         return compact('path', 'selectedSections', 'levels', 'items', 'count', 'page', 'pageCount', 'queryState', 'search', 'words', 'tag', 'tagName', 'institute', 'sort');
+    }
+
+    private function withCardIcon(array $item, ?int $rootId = null): array
+    {
+        $section = $this->sections[$rootId ?? $item['paths'][0][0] ?? 0] ?? [];
+        return $item + ['icon' => $section['icon'] ?? '', 'iconName' => $section['iconName'] ?? ''];
     }
 
     public static function serviceTags(array $ids, string $text, array $names): array

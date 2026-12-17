@@ -36,6 +36,7 @@ if (($_POST['scope'] ?? '') === 'home') {
         'IBLOCK_TYPE' => 'services',
         'NEWS_COUNT' => '12',
         'HOME_CARDS_ONLY' => 'Y',
+        'TEMPLATE_REVISION' => '2',
         'PARENT_SECTION' => $sectionId,
         'INCLUDE_SUBSECTIONS' => 'Y',
         'STRICT_SECTION_CHECK' => 'Y',

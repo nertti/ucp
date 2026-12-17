@@ -13,6 +13,8 @@ $image = ucpResponsiveImage(
 );
 $iconName = $card['iconName'] ?: 'lucide:briefcase-business';
 $visibleTags = array_slice($card['tags'], 0, 3, true);
+$headingTag = ($cardHeading ?? '') === 'h2' ? 'h2' : 'h4';
+$description = $card['excerpt'] ?? $card['description'];
 ?>
 <li class="service-card<?= $cardWords ? ' search-matched-result' : '' ?>" data-service-id="<?= (int)$card['id'] ?>"
     <?= $editId !== '' ? 'id="' . $e($editId) . '"' : '' ?>>
@@ -31,18 +33,22 @@ $visibleTags = array_slice($card['tags'], 0, 3, true);
     </div>
     <div class="service-card__body">
         <div class="service-card__text">
-            <h4><?= UcpSearchText::highlight($card['name'], $cardWords) ?></h4>
-            <?php if ($card['description'] !== ''): ?>
-                <p><?= UcpSearchText::highlight($card['description'], $cardWords) ?></p>
+            <<?= $headingTag ?>><?= UcpSearchText::highlight($card['name'], $cardWords) ?></<?= $headingTag ?>>
+            <?php if ($description !== ''): ?>
+                <p><?= UcpSearchText::highlight($description, $cardWords) ?></p>
             <?php endif; ?>
         </div>
         <?php if ($visibleTags): ?>
             <ul class="service-card__tags" aria-label="Теги услуги">
                 <?php foreach ($visibleTags as $tagId => $tagName): ?>
-                    <?php $label = '#' . ltrim($tagName, '#'); ?>
+                    <?php
+                    $label = '#' . ltrim($tagName, '#');
+                    $useLegacyFilter = ($legacyTagFilter ?? false) && !str_starts_with((string)$tagId, 'text:');
+                    ?>
                     <li>
                         <a href="<?= $e(UcpServicesCatalog::url($cardQuery ?? [], ['tag' => (string)$tagId, 'page' => ''])) ?>"
                            <?php if ($cardQuery !== null): ?>data-catalog-link="tag-<?= (int)$card['id'] ?>-<?= $e((string)$tagId) ?>"<?php endif; ?>
+                           <?php if ($useLegacyFilter): ?>class="services-filter-tag" data-tag="<?= $e((string)$tagId) ?>" data-name="<?= $e($tagName) ?>"<?php endif; ?>
                            title="<?= $e($label) ?>"><?= UcpSearchText::highlight($label, $cardWords) ?></a>
                     </li>
                 <?php endforeach; ?>

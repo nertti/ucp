@@ -75,3 +75,48 @@ iframe, video, img {
 .popup__success .button-blue {
     margin-top: 25px;
 }
+
+.service-detail__content .page__info-group:has(> table) {
+    display: block;
+    overflow-x: auto;
+}
+
+.service-detail__content .page__info-group > table {
+    display: table;
+    overflow: visible;
+}
+
+.service-detail__content .page__info-group > table :is(td, th) {
+    vertical-align: top;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.service-detail__content .page__info-group > table :is(td, th) a {
+    white-space: normal;
+}
+
+.service-detail__content .page__info-group > table :is(.table-contact, a[href^="tel:" i], a[href^="mailto:" i]) {
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: normal;
+}
+
+.service-detail__content .page__info-group > table :is(td, th) p {
+    font: inherit;
+    text-align: start;
+}
+
+@media (max-width: 650px) {
+    .service-detail__content .page__info-group > table :is(td, th) {
+        min-width: 7ch;
+        max-width: none;
+        padding: 8px;
+        font-size: 14px;
+        line-height: 1.4;
+    }
+
+    .service-detail__content .page__info-group > table tr:has(> td:nth-child(2) .table-contact):has(> td:nth-child(3) .table-contact) > td:first-child {
+        min-width: 14ch;
+    }
+}

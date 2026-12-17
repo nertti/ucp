@@ -10,10 +10,14 @@ $sectionIds = $_REQUEST['sections'] ?? '';
 $sort = $_REQUEST['sort'] ?? 'popular';
 
 CModule::IncludeModule('iblock');
+require_once __DIR__ . '/include/services/catalog.php';
 
 $arFilter = array(
     'IBLOCK_ID' => 79,
+    'IBLOCK_LID' => SITE_ID,
     'ACTIVE' => 'Y',
+    'ACTIVE_DATE' => 'Y',
+    'CHECK_PERMISSIONS' => 'Y',
 );
 
 if (!empty($searchQuery)) {
@@ -25,18 +29,6 @@ if (!empty($sectionIds)) {
     $arFilter['SECTION_ID'] = $arSectionIds;
     $arFilter['INCLUDE_SUBSECTIONS'] = 'Y';
 }
-
-$arSelect = array(
-    'ID',
-    'NAME',
-    'PREVIEW_TEXT',
-    'PREVIEW_PICTURE',
-    'DETAIL_PAGE_URL',
-    'PROPERTY_ICON',
-    'PROPERTY_STATUS',
-    'PROPERTY_HASHTAGS',
-    'PROPERTY_TEG'
-);
 
 switch ($sort) {
     case 'popular':
@@ -55,88 +47,27 @@ switch ($sort) {
         $arSort = array('SORT' => 'ASC');
 }
 
-$rsElements = CIBlockElement::GetList($arSort, $arFilter, false, array('nPageSize' => 10), $arSelect);
-
-$html = '';
-while ($arItem = $rsElements->GetNext()) {
-    $imgSrc = '';
-    if (!empty($arItem['PREVIEW_PICTURE'])) {
-        $imgSrc = CFile::GetPath($arItem['PREVIEW_PICTURE']);
-    }
-    
-    $iconSrc = '';
-    if (!empty($arItem['PROPERTY_ICON_VALUE'])) {
-        $iconSrc = CFile::GetPath($arItem['PROPERTY_ICON_VALUE']);
-    }
-    
-    $badge = $arItem['PROPERTY_STATUS_VALUE'] ?? '';
-    
-    $hashtags = array();
-    if (!empty($arItem['PROPERTY_HASHTAGS_VALUE'])) {
-        if (is_array($arItem['PROPERTY_HASHTAGS_VALUE'])) {
-            $hashtags = $arItem['PROPERTY_HASHTAGS_VALUE'];
-        } else {
-            $hashtags = array($arItem['PROPERTY_HASHTAGS_VALUE']);
-        }
-    }
-    
-    $tegValue = '';
-    if (!empty($arItem['PROPERTY_TEG_VALUE'])) {
-        $tegValue = $arItem['PROPERTY_TEG_VALUE'];
-    }
-    
-    $html .= '<li class="services__list-item">';
-    $html .= '<a href="' . $arItem['DETAIL_PAGE_URL'] . '" class="services__list-item-img">';
-    if (!empty($imgSrc)) {
-        $html .= '<img src="' . $imgSrc . '" alt="' . htmlspecialcharsbx($arItem['NAME']) . '" title="' . htmlspecialcharsbx($arItem['NAME']) . '">';
-    }
-    $html .= '<div class="services__list-item-badge">';
-    if (!empty($iconSrc)) {
-        $html .= '<div class="icon"><img src="' . $iconSrc . '" alt="Image"></div>';
-    }
-    if (!empty($badge)) {
-        $html .= '<div class="label">' . htmlspecialcharsbx($badge) . '</div>';
-    }
-    $html .= '</div>';
-    $html .= '</a>';
-    $html .= '<div class="services__list-item-info">';
-    $html .= '<a href="' . $arItem['DETAIL_PAGE_URL'] . '" class="services__list-item-info-content">';
-    $html .= '<h4>' . htmlspecialcharsbx($arItem['NAME']) . '</h4>';
-    if (!empty($arItem['PREVIEW_TEXT'])) {
-        $html .= '<p>' . htmlspecialcharsbx($arItem['PREVIEW_TEXT']) . '</p>';
-    }
-    $html .= '</a>';
-    if (!empty($hashtags)) {
-        $html .= '<ul class="hashtags">';
-        foreach ($hashtags as $hashtag) {
-            $html .= '<li class="hashtags__item"><a href="#">#' . htmlspecialcharsbx($hashtag) . '</a></li>';
-        }
-        $html .= '</ul>';
-    }
-    if (!empty($tegValue)) {
-        if (!is_array($tegValue)) {
-            $tegs = explode(',', $tegValue);
-        } else {
-            $tegs = $tegValue;
-        }
-        $html .= '<ul class="hashtags">';
-        foreach ($tegs as $teg) {
-            $teg = trim($teg);
-            if (!empty($teg)) {
-                $html .= '<li class="hashtags__item"><a href="#">#' . htmlspecialcharsbx($teg) . '</a></li>';
-            }
-        }
-        $html .= '</ul>';
-    }
-    $html .= '</div>';
-    $html .= '</li>';
+$rsElements = CIBlockElement::GetList($arSort, $arFilter, false, ['nPageSize' => 10], ['ID']);
+$ids = [];
+while ($row = $rsElements->Fetch()) {
+    $ids[] = (int)$row['ID'];
 }
 
-if (empty($html)) {
-    $html = '<li class="services__list-item"><div class="services__list-item-info"><p>Ничего не найдено</p></div></li>';
+$html = '<li class="catalog-empty">Ничего не найдено</li>';
+if ($ids) {
+    $catalog = new UcpServicesCatalog(79, '/services/#ELEMENT_CODE#/');
+    $cards = $catalog->cardsById($ids);
+    if ($cards) {
+        $cardWords = [];
+        $cardQuery = null;
+        $editId = '';
+        ob_start();
+        foreach ($cards as $card) {
+            require __DIR__ . '/include/services/card.php';
+        }
+        $html = ob_get_clean();
+    }
 }
 
 header('Content-Type: application/json');
 echo json_encode(array('html' => $html));
-die();
-?>

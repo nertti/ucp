@@ -12,7 +12,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const groups = [[], [], [], []];
         const priorities = ["популярная услуга", "рекомендуем"];
         for (const card of cards) {
-            const tag = card.querySelector(".services__list-item-badge .label span")?.textContent.trim().toLowerCase();
+            const tag = card.querySelector(".service-card__badge")?.textContent.trim().toLowerCase();
             const priority = priorities.indexOf(tag);
             groups[priority !== -1 ? priority : tag ? 2 : 3].push(card);
         }

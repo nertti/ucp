@@ -71,28 +71,8 @@ $assetPath = $templateFolder . '/assets/';
             </div>
             <ul class="home-popular-services__track" id="home-popular-services-track" data-carousel-track>
                 <?php
-                $cardWords = [];
-                $cardQuery = null;
-                foreach ($arResult['ITEMS'] as $item) {
-                    $this->AddEditAction($item['ID'], $item['EDIT_LINK'], CIBlock::GetArrayByID($item['IBLOCK_ID'], 'ELEMENT_EDIT'));
-                    $direction = $item['HOME_DIRECTION'];
-                    $iconName = strtolower($direction['CODE'] ?? '') === 'ispytatelnaya-deyatelnost'
-                        ? 'famicons:flask-outline' : ($direction['TILE_DESIGN'][1] ?? '');
-                    $card = [
-                        'id' => $item['ID'],
-                        'name' => trim($item['~NAME'] ?? $item['NAME']),
-                        'url' => $item['DETAIL_PAGE_URL'],
-                        'picture' => ($item['PREVIEW_PICTURE'] ?? null) ?: ($item['DETAIL_PICTURE'] ?? null),
-                        'icon' => '',
-                        'iconName' => $iconName,
-                        'badge' => (string)($item['PROPERTIES']['TAG']['~VALUE'] ?? $item['PROPERTIES']['TAG']['VALUE'] ?? ''),
-                        'description' => $item['HOME_DESCRIPTION'],
-                        'tags' => $item['HOME_TAGS'],
-                        'formButton' => UcpServiceForm::buttonLabel($item['PROPERTIES']),
-                    ];
-                    $editId = $this->GetEditAreaId($item['ID']);
-                    require $_SERVER['DOCUMENT_ROOT'] . '/include/services/card.php';
-                }
+                $allowCardDelete = false;
+                require $_SERVER['DOCUMENT_ROOT'] . '/include/services/component-cards.php';
                 ?>
             </ul>
         </section>

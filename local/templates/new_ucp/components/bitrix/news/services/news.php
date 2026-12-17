@@ -35,7 +35,7 @@ UcpServiceForm::addAssets();
             <?php $APPLICATION->IncludeFile('/include/left/banners.php', [], ['MODE' => 'html']); ?>
         </nav>
 
-        <div class="services-actions">
+        <div class="services-actions" id="service-catalog-filters">
             <form action="/services/" method="get" class="services-actions-top" id="service-catalog-search">
                 <div class="catalog-search">
                     <button type="submit" aria-label="Найти услуги"><iconify-icon icon="lucide:search" aria-hidden="true"></iconify-icon></button>

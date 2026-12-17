@@ -32,7 +32,7 @@ $this->setFrameMode(true);
     </div>
     <div class="page__info">
         <?php if (!empty($arResult["PROPERTIES"]["CONTENT"]["VALUE"])): ?>
-            <div class="page__info-block">
+            <div class="page__info-block service-detail__content">
                 <? $APPLICATION->IncludeComponent(
                         "sprint.editor:blocks",
                         ".default",

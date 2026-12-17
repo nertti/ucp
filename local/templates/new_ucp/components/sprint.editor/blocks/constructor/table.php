@@ -9,7 +9,7 @@
                         <?php if ($col['style']){ ?>style="<?= htmlspecialcharsbx($col['style']) ?>"<?php } ?>
                         <?php if ($col['colspan']){ ?>colspan="<?= $col['colspan'] ?>"<?php } ?>
                         <?php if ($col['rowspan']){ ?>rowspan="<?= $col['rowspan'] ?>"<?php } ?>
-                    ><?= UcpContentTypography::sanitizeSprintText((string)($col['text'] ?? '')) ?></td>
+                    ><?= UcpContentTypography::sanitizeSprintTableCell((string)($col['text'] ?? '')) ?></td>
                 <?php } ?>
             </tr>
         <?php } ?>

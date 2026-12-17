@@ -6,6 +6,7 @@ $APPLICATION->SetTitle("Институт профессионального об
 	"university", 
 	[
 		"COMPONENT_TEMPLATE" => "university",
+		"TEMPLATE_REVISION" => "2",
 		"IBLOCK_TYPE" => "institute",
 		"IBLOCK_ID" => "91",
 		"ELEMENT_ID" => "29167",

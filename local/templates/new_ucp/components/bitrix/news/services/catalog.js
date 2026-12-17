@@ -98,11 +98,18 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
-    function showResults(focus = false, animate = false) {
+    function showResults(focus = false) {
         const results = fragment.querySelector('[data-catalog-results]');
         if (focus) results.focus({ preventScroll: true });
-        const behavior = animate && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto';
-        results.scrollIntoView({ block: 'start', behavior });
+        results.scrollIntoView({ block: 'start' });
+    }
+
+    function showNextFilter(tile) {
+        const nextLevel = fragment.querySelector(`[data-catalog-next-for="${CSS.escape(tile)}"]`);
+        const target = nextLevel || (mobileLayout.matches ? categoryButton : fields);
+        const behavior = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: 'start', behavior });
     }
 
     async function refresh(url, options = {}) {
@@ -142,8 +149,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 const method = options.history === 'replace' ? 'replaceState' : 'pushState';
                 history[method](null, '', canonical);
             }
-            if (options.tile || options.paginate) {
-                showResults(options.tile || restoreFocus, options.tile);
+            if (options.tile) {
+                showNextFilter(options.tile);
+            } else if (options.paginate) {
+                showResults(restoreFocus);
             } else if (restoreFocus && options.focusSelector) {
                 const target = catalog.querySelector(options.focusSelector) || fragment.querySelector('[data-catalog-link="reset"]');
                 target.focus({ preventScroll: true });
@@ -215,6 +224,8 @@ document.addEventListener('DOMContentLoaded', () => {
         refresh(catalogUrl('/services/'));
     });
     categoryDialog.addEventListener('close', () => {
+        const dropdown = fields.querySelector('.catalog-filter[open]');
+        if (dropdown) dropdown.open = false;
         if (categoryDialog.returnValue === 'results') showResults(true);
     });
     mobileMenu.querySelector('[data-catalog-show]').addEventListener('click', () => requestAnimationFrame(() => showResults(true)));
@@ -240,25 +251,51 @@ document.addEventListener('DOMContentLoaded', () => {
         refresh(url, {
             focusSelector: key ? `[data-catalog-link="${CSS.escape(key)}"]` : '',
             paginate,
-            tile: Boolean(link.closest('[data-catalog-tiles]')),
+            tile: link.closest('[data-catalog-tiles]') && !link.classList.contains('--active') ? key : '',
         });
     });
 
     catalog.addEventListener('change', event => {
-        const select = event.target.closest('[data-catalog-select], [data-catalog-sort]');
-        if (!select) return;
-        const key = select.dataset.catalogSelect;
-        const url = key ? catalogUrl(select.value) : catalogUrl();
-        if (select.hasAttribute('data-catalog-section-toggle')) select.selectedIndex = 0;
-        if (!key) url.searchParams.set('sort', select.value);
+        const option = event.target.closest('[data-catalog-option]');
+        if (!option && event.target !== sort) return;
+        const url = option ? catalogUrl(option.value) : catalogUrl();
+        let focusSelector = '';
+        if (option) {
+            const dropdown = option.closest('details');
+            const trigger = dropdown.querySelector('summary');
+            dropdown.open = false;
+            trigger.focus({ preventScroll: true });
+            focusSelector = `#${trigger.id}`;
+            // The refreshed fragment supplies the checked option after a successful request.
+            option.checked = false;
+            const current = dropdown.querySelector('[data-catalog-option][checked]');
+            if (current) current.checked = true;
+        } else {
+            url.searchParams.set('sort', sort.value);
+        }
         const value = search.value.trim();
         if (value) url.searchParams.set('search', value);
         else url.searchParams.delete('search');
         url.searchParams.delete('page');
         searchStarted = false;
-        refresh(url, { filter: Boolean(key), focusSelector: key ? `[data-catalog-select="${key}"]` : '' });
+        refresh(url, { filter: Boolean(option), focusSelector });
     });
 
+    function closeFilterOnOutsideInteraction(event) {
+        const dropdown = fields.querySelector('.catalog-filter[open]');
+        if (dropdown && !dropdown.contains(event.target)) dropdown.open = false;
+    }
+
+    document.addEventListener('click', closeFilterOnOutsideInteraction);
+    document.addEventListener('focusin', closeFilterOnOutsideInteraction);
+    catalog.addEventListener('keydown', event => {
+        if (event.key !== 'Escape') return;
+        const dropdown = fields.querySelector('.catalog-filter[open]');
+        if (!dropdown) return;
+        event.preventDefault();
+        dropdown.open = false;
+        dropdown.querySelector('summary').focus({ preventScroll: true });
+    });
     window.addEventListener('popstate', () => {
         searchStarted = false;
         refresh(catalogUrl(location.href), { history: 'replace' });
