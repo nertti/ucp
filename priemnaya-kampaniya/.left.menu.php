@@ -9,7 +9,7 @@ $aMenuLinks = Array(
 	),
 	Array(
 		"Поступить в Лицей МЧС (общее среднее образование)", 
-		"https://liceymes.by/abitur.html", 
+		"https://www.liceymes.by/ru/abiturientu/алгоритм-поступления.html", 
 		Array(), 
 		Array(), 
 		"" 

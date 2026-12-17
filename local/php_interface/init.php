@@ -1,4 +1,13 @@
 <?php
+
+if (
+    defined('ADMIN_SECTION')
+    && ADMIN_SECTION === true
+    && !defined('NO_KEEP_STATISTIC')
+) {
+    define('NO_KEEP_STATISTIC', 'Y');
+}
+
 require_once dirname(__DIR__) . '/templates/new_ucp/inc/icons.php';
 require_once dirname(__DIR__) . '/templates/new_ucp/inc/media.php';
 // ПОДКЛЮЧАЕМ ФУНКЦИИ
