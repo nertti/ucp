@@ -34,7 +34,7 @@ final class UcpServicesCatalog
         }
 
         $path = '/ucp/services/catalog/' . SITE_ID . '/' . $iblockId;
-        $key = 'v1-' . LANGUAGE_ID . '-' . sha1($detailUrl);
+        $key = 'v2-' . LANGUAGE_ID . '-' . sha1($detailUrl);
         $cache = \Bitrix\Main\Data\Cache::createInstance();
         $cache->noOutput();
         if (!$cache->startDataCache(self::CATALOG_TTL, $key, $path)) {
@@ -58,7 +58,7 @@ final class UcpServicesCatalog
         $cache->endDataCache([$this->sections, $this->children, $this->services, $this->tags]);
     }
 
-    private function load(int $iblockId, string $detailUrl): void
+    public static function defaultColor(string $code): string
     {
         $colors = [
             'obrazovatelnye-i-prosvetitelskie-uslugi' => '#123A9C',
@@ -72,6 +72,11 @@ final class UcpServicesCatalog
             'poligraficheskie-i-servisnye-uslugi' => '#267565',
             'zadat-vopros' => '#287BB8',
         ];
+        return $colors[strtolower($code)] ?? '#234BA9';
+    }
+
+    private function load(int $iblockId, string $detailUrl): void
+    {
         $categoryIcons = [
             'kursy' => 'tabler:book-2',
             'vysshee-obrazovanie' => 'teenyicons:school-outline',
@@ -104,11 +109,8 @@ final class UcpServicesCatalog
             $path = $this->sections[$parent]['path'] ?? [];
             $path[] = $id;
             $color = trim((string)($row['UF_CATALOG_COLOR'] ?? ''));
-            if (preg_match('/^#[0-9a-f]{6}$/iD', $color)) {
-                $foreground = self::foreground($color);
-            } else {
-                $color = $this->sections[$parent]['color'] ?? $colors[mb_strtolower($row['CODE'])] ?? '#234BA9';
-                $foreground = $this->sections[$parent]['foreground'] ?? '#ffffff';
+            if (!preg_match('/^#[0-9a-f]{6}$/iD', $color)) {
+                $color = $this->sections[$parent]['color'] ?? self::defaultColor((string)$row['CODE']);
             }
             $iconPath = $this->filePath($row['UF_ICON'] ?? 0);
             preg_match('/\bicon=["\']([a-z0-9-]+:[a-z0-9-]+)["\']/i', $row['UF_ICON_MAIN_1'] ?? '', $icon);
@@ -127,7 +129,7 @@ final class UcpServicesCatalog
                 'name' => $row['NAME'],
                 'path' => $path,
                 'color' => $color,
-                'foreground' => $foreground,
+                'foreground' => self::foreground($color),
                 'background' => $this->filePath($row['UF_CATALOG_BACKGROUND'] ?? 0),
                 'icon' => $iconPath,
                 'iconName' => $iconName,
@@ -223,19 +225,19 @@ final class UcpServicesCatalog
                     'excerpt' => UcpSearchText::excerpt($item['descriptions'], $words),
                 ];
                 if ($withCards) {
-                    $result['card'] = $this->withCardIcon($item) + ['excerpt' => $result['excerpt']];
+                    $result['card'] = $this->withCardAppearance($item) + ['excerpt' => $result['excerpt']];
                 }
                 yield $result;
             }
         }
     }
 
-    public function cardsById(array $ids): array
+    public function cardsById(array $ids, array $sectionIds = []): array
     {
         $cards = [];
         foreach ($ids as $id) {
             if (isset($this->services[$id])) {
-                $cards[$id] = $this->withCardIcon($this->services[$id]);
+                $cards[$id] = $this->withCardAppearance($this->services[$id], $sectionIds);
             }
         }
 
@@ -369,8 +371,9 @@ final class UcpServicesCatalog
             $queryState['page'] = (string)$page;
         }
         $items = array_slice($matches, ($page - 1) * self::PAGE_SIZE, self::PAGE_SIZE);
+        $cardSections = $multipleSections ? $selectedChildren : array_slice($path, -1);
         foreach ($items as &$item) {
-            $item = $this->withCardIcon($item, $path[0] ?? null);
+            $item = $this->withCardAppearance($item, $cardSections);
             if ($words) {
                 $item['description'] = UcpSearchText::excerpt($item['descriptions'], $words, 170);
             }
@@ -381,10 +384,26 @@ final class UcpServicesCatalog
         return compact('path', 'selectedSections', 'levels', 'items', 'count', 'page', 'pageCount', 'queryState', 'search', 'words', 'tag', 'tagName', 'institute', 'sort');
     }
 
-    private function withCardIcon(array $item, ?int $rootId = null): array
+    private function withCardAppearance(array $item, array $sectionIds = []): array
     {
-        $section = $this->sections[$rootId ?? $item['paths'][0][0] ?? 0] ?? [];
-        return $item + ['icon' => $section['icon'] ?? '', 'iconName' => $section['iconName'] ?? ''];
+        // The primary section comes first. A filter can select another branch of the same service.
+        $path = $item['paths'][0] ?? [];
+        if ($sectionIds) {
+            foreach ($item['paths'] as $candidate) {
+                if (array_intersect($candidate, $sectionIds)) {
+                    $path = $candidate;
+                    break;
+                }
+            }
+        }
+        $root = $this->sections[$path[0] ?? 0] ?? [];
+        $section = $this->sections[end($path)] ?? [];
+        return $item + [
+            'icon' => $root['icon'] ?? '',
+            'iconName' => $root['iconName'] ?? '',
+            'color' => $section['color'] ?? self::defaultColor(''),
+            'foreground' => $section['foreground'] ?? '#ffffff',
+        ];
     }
 
     public static function serviceTags(array $ids, string $text, array $names): array

@@ -282,6 +282,8 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     function closeFilterOnOutsideInteraction(event) {
+        // Pressing a label can focus the fields container before the radio receives its click.
+        if (event.type === 'focusin' && event.target === fields) return;
         const dropdown = fields.querySelector('.catalog-filter[open]');
         if (dropdown && !dropdown.contains(event.target)) dropdown.open = false;
     }

@@ -1,4 +1,9 @@
 .service-card {
+    --card-bg: var(--blue);
+    --card-fg: var(--white);
+    --card-ink: color-mix(in srgb, var(--card-bg) 75%, black);
+    --card-icon-invert: 1;
+    --card-hover-mix: black;
     position: relative;
     display: flex;
     flex-direction: column;
@@ -11,11 +16,17 @@
     box-shadow: 0 2px 7px rgb(13 38 96 / 8%);
 }
 
+.service-card--light {
+    --card-ink: color-mix(in srgb, var(--card-bg) 40%, black);
+    --card-icon-invert: 0;
+    --card-hover-mix: white;
+}
+
 .service-card__cover {
     position: relative;
     aspect-ratio: 16 / 9;
     overflow: hidden;
-    background: #e3edf9;
+    background: color-mix(in srgb, var(--card-bg) 12%, white);
 }
 
 .service-card__cover > img {
@@ -32,8 +43,8 @@
     height: 38px;
     place-items: center;
     border-radius: 8px;
-    background: var(--blue);
-    color: var(--white);
+    background: var(--card-bg);
+    color: var(--card-fg);
 }
 
 .service-card__cover--placeholder .service-card__icon {
@@ -47,14 +58,18 @@
     object-fit: contain;
 }
 
+.service-card__icon img {
+    filter: brightness(0) invert(var(--card-icon-invert));
+}
+
 .service-card__badge {
     position: absolute;
     inset: 9px 9px auto auto;
     max-width: calc(100% - 65px);
     padding: 4px 7px;
     border-radius: 5px;
-    background: var(--blue);
-    color: var(--white);
+    background: var(--card-bg);
+    color: var(--card-fg);
     font: 600 11px/1.35 var(--font-family);
     overflow-wrap: anywhere;
 }
@@ -108,8 +123,8 @@
     overflow: hidden;
     padding: 4px 7px;
     border-radius: 5px;
-    background: #eef2f7;
-    color: #425570;
+    background: color-mix(in srgb, var(--card-bg) 7%, white);
+    color: var(--card-ink);
     font: 400 12px/1.25 var(--font-family);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -133,8 +148,8 @@
     gap: 5px;
     padding: 8px;
     border-radius: 6px;
-    background: var(--blue);
-    color: var(--white);
+    background: var(--card-bg);
+    color: var(--card-fg);
     font: 600 12px/1.2 var(--font-family);
     text-align: center;
     overflow-wrap: anywhere;
@@ -147,10 +162,11 @@
 .service-card__details {
     gap: 8px;
     padding: 12px;
-    border: 1px solid var(--greyLight);
+    border: 1px solid color-mix(in srgb, var(--card-bg) 26%, white);
     border-radius: 8px;
     background: var(--lightBlue);
-    color: var(--greyDark);
+    background: color-mix(in srgb, var(--card-bg) 10%, white);
+    color: var(--card-ink);
     font: 500 12px/1.2 var(--font-family);
 }
 
@@ -170,18 +186,23 @@
     z-index: 1;
 }
 
+.service-card--light .service-card__form-button {
+    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 15%);
+}
+
 .service-card :is(.service-card__button, .service-card__tags a):focus-visible {
-    outline: 2px solid var(--blueLight);
+    outline: 2px solid var(--card-ink);
     outline-offset: 2px;
 }
 
 @media (hover: hover) {
-    .service-card__button:hover {
-        background: var(--blueLight);
+    .service-card__form-button:hover {
+        background: color-mix(in srgb, var(--card-bg) 84%, var(--card-hover-mix));
     }
 
     .service-card__details:hover {
-        color: var(--white);
+        background: var(--card-bg);
+        color: var(--card-fg);
     }
 
     .service-card__details:hover .site-icon {
@@ -189,12 +210,13 @@
     }
 
     .service-card__tags a:hover {
+        background: color-mix(in srgb, var(--card-bg) 16%, white);
         text-decoration: underline;
     }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-    .service-card__details {
+    .service-card__button {
         transition: background-color 0.3s ease, color 0.3s ease;
     }
 

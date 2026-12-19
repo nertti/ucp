@@ -16,7 +16,8 @@ $visibleTags = array_slice($card['tags'], 0, 3, true);
 $headingTag = ($cardHeading ?? '') === 'h2' ? 'h2' : 'h4';
 $description = $card['excerpt'] ?? $card['description'];
 ?>
-<li class="service-card<?= $cardWords ? ' search-matched-result' : '' ?>" data-service-id="<?= (int)$card['id'] ?>"
+<li class="service-card<?= $card['foreground'] === '#000000' ? ' service-card--light' : '' ?><?= $cardWords ? ' search-matched-result' : '' ?>"
+    data-service-id="<?= (int)$card['id'] ?>" style="--card-bg:<?= $e($card['color']) ?>;--card-fg:<?= $e($card['foreground']) ?>"
     <?= $editId !== '' ? 'id="' . $e($editId) . '"' : '' ?>>
     <div class="service-card__cover<?= $image !== '' ? '' : ' service-card__cover--placeholder' ?>">
         <?= $image ?>

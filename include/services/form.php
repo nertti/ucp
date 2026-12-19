@@ -86,11 +86,20 @@ final class UcpServiceForm
                 unset($fields[$code]);
             }
         }
+        $contactOverrides = [];
+        foreach (['heading', 'name', 'phone', 'email', 'hours', 'address'] as $key) {
+            $value = trim((string)($properties['FORM_CONTACT_' . strtoupper($key)]['VALUE'] ?? ''));
+            if ($value !== '') {
+                $contactOverrides[$key] = $value;
+            }
+        }
         return [
             'id' => $id,
             'name' => $service['NAME'],
             'button' => $button,
             'purpose' => trim((string)($properties['FORM_PURPOSE']['VALUE'] ?? '')) ?: 'Заявка на услугу',
+            'info' => trim((string)($properties['FORM_INFO']['VALUE'] ?? '')),
+            'contactOverrides' => $contactOverrides,
             'recipients' => self::recipients((string)($properties['EMAIL_TO']['VALUE'] ?? '')),
             'ready' => $ready && $fields !== [],
             'fields' => $fields,

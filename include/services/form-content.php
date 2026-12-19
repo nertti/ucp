@@ -5,7 +5,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
 }
 
 $e = 'htmlspecialcharsbx';
-// Render the shared area first so both columns use the same contact address.
+// Resolve service and shared contacts first so both columns use the same address.
 ob_start();
 require __DIR__ . '/service-request-contacts.php';
 $contactsHtml = ob_get_clean();
@@ -20,6 +20,9 @@ $contactsHtml = ob_get_clean();
                     <?= ucpSiteIcon('mdi:map-marker', '20', '20') ?>
                     <span><?= $e($contacts['address']) ?></span>
                 </address>
+            <?php endif; ?>
+            <?php if ($service['info'] !== ''): ?>
+                <p class="service-request-info"><?= $e($service['info']) ?></p>
             <?php endif; ?>
         </header>
         <form action="/ajax/send-course-form.php" method="post" class="service-request-form">

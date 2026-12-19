@@ -15,7 +15,8 @@ if (empty($arResult['ITEMS'])) {
 
 require_once __DIR__ . '/catalog.php';
 $catalog = new UcpServicesCatalog((int)$arParams['IBLOCK_ID'], '/services/#ELEMENT_CODE#/');
-$cards = $catalog->cardsById(array_column($arResult['ITEMS'], 'ID'));
+$cardSections = $arParams['CARD_SECTIONS'] ?? array_filter([(int)($arParams['PARENT_SECTION'] ?? 0)]);
+$cards = $catalog->cardsById(array_column($arResult['ITEMS'], 'ID'), $cardSections);
 $cardWords = [];
 $cardQuery = null;
 foreach ($arResult['ITEMS'] as $item) {

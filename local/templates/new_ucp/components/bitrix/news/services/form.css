@@ -63,6 +63,8 @@ html:has(.service-request[open]) { overflow: hidden; }
 .service-request .title-three { overflow-wrap: anywhere; }
 .service-request-content > .title-three { margin-bottom: 8px; }
 .service-request-purpose { font-size: 14px; font-weight: 600; color: var(--greyDark, #535658); }
+.service-request-info,
+.service-request-contacts dd > span { white-space: pre-line; overflow-wrap: anywhere; }
 .service-request-address {
     display: flex;
     align-items: center;

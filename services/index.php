@@ -6,17 +6,20 @@ $APPLICATION->SetTitle("Услуги");
 ?>
 <?php if (
     $APPLICATION->GetShowIncludeAreas()
+    && $APPLICATION->GetCurPage(false) === '/services/'
     && $USER->CanDoOperation('edit_php')
     && \Bitrix\Main\Loader::includeModule('iblock')
 ): ?>
     <?php require_once $_SERVER['DOCUMENT_ROOT'] . '/include/services/form.php'; ?>
     <div class="page__container">
+        <p>Общие контакты по умолчанию. Чтобы изменить текст и контакты одной услуги,
+            откройте её на редактирование и перейдите на вкладку «Заявка».</p>
         <?php $APPLICATION->IncludeFile(
             '/include/services/service-request-contacts.php',
             ['contacts' => UcpServiceForm::contacts()],
             [
                 'MODE' => 'php',
-                'NAME' => 'Контакты в формах услуг',
+                'NAME' => 'Общие контакты по умолчанию для форм услуг',
                 'WORKFLOW' => false,
                 'TEMPLATE' => '',
                 'BACK_URL' => $APPLICATION->GetCurPageParam(),

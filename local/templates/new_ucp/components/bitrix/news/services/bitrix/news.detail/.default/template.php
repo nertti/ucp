@@ -54,6 +54,11 @@ $this->setFrameMode(true);
             ?>
             <button type="button" class="button-blue" data-service-form="<?= (int)$arResult['ID'] ?>"
                     aria-haspopup="dialog"><?= htmlspecialcharsbx($formButton) ?></button>
+            <?php if ($APPLICATION->GetShowIncludeAreas()
+                && CIBlockElementRights::UserHasRightTo($arResult['IBLOCK_ID'], $arResult['ID'], 'element_edit')): ?>
+                <p>Чтобы изменить текст и контакты этой формы, откройте услугу на редактирование
+                    и перейдите на вкладку «Заявка».</p>
+            <?php endif; ?>
         <?php endif; ?>
     </div>
     <?php if ($arResult['HASHTAGS']): ?>

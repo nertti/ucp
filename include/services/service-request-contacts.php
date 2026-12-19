@@ -4,6 +4,7 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
+// Общие значения для услуг, у которых соответствующее поле на вкладке «Заявка» пустое.
 // null — использовать значение из справочника «Контакты в формах услуг».
 // Укажите текст в кавычках, чтобы заменить значение, или '' для пустого поля.
 $overrides = [
@@ -14,7 +15,7 @@ $overrides = [
     'hours' => null,   // Режим работы
     'address' => null, // Адрес
 ];
-$contacts = array_filter($overrides, 'is_string') + $contacts;
+$contacts = ($service['contactOverrides'] ?? []) + array_filter($overrides, 'is_string') + $contacts;
 $e = 'htmlspecialcharsbx';
 ?>
 <aside class="service-request-contacts" aria-label="Контакты университета">

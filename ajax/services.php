@@ -320,6 +320,7 @@ switch ($sort) {
                             ""
                     ],
                     "FILTER_NAME" => $filterName,
+                    "CARD_SECTIONS" => $sections,
                     "HIDE_LINK_WHEN_NO_DETAIL" => "N",
                     "IBLOCK_ID" => "79",
                     "IBLOCK_TYPE" => "services",
