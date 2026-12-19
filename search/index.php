@@ -12,7 +12,7 @@ $navParameter = 'PAGEN_' . ((int)($GLOBALS['NavNum'] ?? 0) + 1);
 $page = max(1, (int)filter_var($_GET[$navParameter] ?? $_GET['page'] ?? 1, FILTER_VALIDATE_INT));
 $results = new CDBResult();
 $results->InitFromArray(iterator_to_array(UcpSiteSearch::results($category, $words, true), false));
-$results->NavStart(20, false, $page);
+$results->NavStart(21, false, $page);
 $items = [];
 while ($item = $results->Fetch()) {
     $items[] = $item;

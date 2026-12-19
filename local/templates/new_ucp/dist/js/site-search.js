@@ -24,6 +24,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const row = document.createElement('li');
             row.className = itemClass;
             const link = document.createElement('a');
+            link.className = 'main-button-blue'; // добавлен класс
             link.href = '/search/?' + new URLSearchParams({ q: query });
             link.textContent = 'Расширенный поиск';
             row.append(link);

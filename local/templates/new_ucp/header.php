@@ -171,50 +171,48 @@ $isMainPage = $APPLICATION->GetCurPage(false) === '/';
                         <button type="button" class="menu__icon icon-menu"><span></span></button>
                     </div>
                 </div>
+                <form action="/search/" method="get" role="search" aria-label="Поиск по сайту" data-site-search class="mobile-search">
+                    <div class="mobile-search__container">
+
+                        <div class="mobile-search__input-wrapper">
+
+                            <button
+                                    type="submit"
+                                    class="mobile-search__btn mobile-search__btn--search"
+                                    aria-label="Найти"
+                            >
+                                <?= ucpSiteIcon('lucide:search', '20', '20') ?>
+                            </button>
+
+                            <input
+                                    type="text"
+                                    name="q"
+                                    class="mobile-search__input"
+                                    placeholder="Поиск"
+                                    aria-label="Поисковый запрос"
+                                    maxlength="200"
+                                    autocomplete="off"
+                                    required
+                            />
+
+                            <button
+                                    type="button"
+                                    class="mobile-search__btn mobile-search__btn--clear"
+                                    aria-label="Очистить запрос"
+                            >
+                                <?= ucpSiteIcon('lucide:x', '20', '20') ?>
+                            </button>
+
+                        </div>
+
+                        <div class="mobile-search__content" data-search-preview>
+                            <ul class="mobile-search__list" aria-live="polite"></ul>
+                        </div>
+
+                    </div>
+                </form>
             </div>
         </header>
-
-        <form action="/search/" method="get" role="search" aria-label="Поиск по сайту" data-site-search class="mobile-search">
-    <div class="mobile-search__container">
-
-        <div class="mobile-search__input-wrapper">
-
-            <button
-                type="submit"
-                class="mobile-search__btn mobile-search__btn--search"
-                aria-label="Найти"
-            >
-                <?= ucpSiteIcon('lucide:search', '20', '20') ?>
-            </button>
-
-            <input
-                type="text"
-                name="q"
-                class="mobile-search__input"
-                placeholder="Поиск"
-                aria-label="Поисковый запрос"
-                maxlength="200"
-                autocomplete="off"
-                required
-            />
-
-            <button
-                type="button"
-                class="mobile-search__btn mobile-search__btn--clear"
-                aria-label="Очистить запрос"
-            >
-                <?= ucpSiteIcon('lucide:x', '20', '20') ?>
-            </button>
-
-        </div>
-
-        <div class="mobile-search__content" data-search-preview>
-            <ul class="mobile-search__list" aria-live="polite"></ul>
-        </div>
-
-    </div>
-</form>
-
         <div class="header-mobile">
             <div class="header__container">
                 <?php
