@@ -6,8 +6,23 @@
     scroll-margin-top: 80px;
 }
 
-.home-projects__list .news__recent-item:last-child {
-    display: list-item;
+.home-projects__list .home-projects__mobile-only {
+    display: none;
+}
+
+@media (max-width: 900px) {
+    .home-projects .home-projects__preview {
+        display: none;
+    }
+
+    .home-projects .home-projects__list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .home-projects__list .news__recent-item:last-child {
+        display: list-item;
+    }
 }
 
 .home-projects__link {
