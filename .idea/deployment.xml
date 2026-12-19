@@ -39,6 +39,11 @@
             <excludedPath path="/local/templates/new_ucp/components/bitrix/rss.out" />
             <excludedPath path="/upload" />
             <excludedPath path="/images" />
+            <excludedPath path="/4jqwd8gpe8c9gvuznqbr2yckwkvwo348" />
+            <excludedPath path="/7f1ihla042f0l141v973yrjukc242a2m" />
+            <excludedPath path="/f47ac10b-58cc-4372-f47ac10b-58cc-4372" />
+            <excludedPath path="/BXTEMP-2026-12-19" />
+            <excludedPath path="/BXTEMP-2026-12-20" />
           </excludedPaths>
         </serverdata>
       </paths>
