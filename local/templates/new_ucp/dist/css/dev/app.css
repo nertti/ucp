@@ -2073,7 +2073,7 @@ body {
   opacity: 0;
   visibility: hidden;
   padding-top: 30px;
-  transform: translateY(-10px);
+  transform: translateY(10px);
   transition: all 0.3s ease;
   z-index: 50;
   overflow: hidden;

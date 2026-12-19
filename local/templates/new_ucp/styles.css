@@ -366,3 +366,14 @@ body:has(> iframe.skiptranslate, > .skiptranslate > iframe) {
     font-style: normal;
     font-weight: 500;
 }
+
+.service-catalog .catalog-filter-trigger[data-catalog-selected] {
+    color: #fff !important;
+    background: var(--blueLight) !important;
+}
+
+@media (max-width: 768px) {
+    .home__news .news__slider {
+        display: none;
+    }
+}
