@@ -26,7 +26,7 @@ $e = 'htmlspecialcharsbx';
     <dl class="service-request-contacts-list">
         <?php if ($contacts['phone'] !== ''): ?>
             <div>
-                <dt>Телефон</dt>
+                <dt><?= $e($service['contactLabels']['phone'] ?? 'Телефон') ?></dt>
                 <dd>
                     <?= ucpSiteIcon('carbon:phone-filled') ?>
                     <a href="tel:<?= $e(preg_replace('/[^+0-9]/', '', $contacts['phone'])) ?>"><?= $e($contacts['phone']) ?></a>
@@ -35,7 +35,7 @@ $e = 'htmlspecialcharsbx';
         <?php endif; ?>
         <?php if ($contacts['email'] !== ''): ?>
             <div>
-                <dt>Электронная почта</dt>
+                <dt><?= $e($service['contactLabels']['email'] ?? 'Электронная почта') ?></dt>
                 <dd>
                     <?= ucpSiteIcon('ic:baseline-mail') ?>
                     <a href="mailto:<?= $e($contacts['email']) ?>"><?= $e($contacts['email']) ?></a>
@@ -44,7 +44,7 @@ $e = 'htmlspecialcharsbx';
         <?php endif; ?>
         <?php if ($contacts['hours'] !== ''): ?>
             <div>
-                <dt>Режим работы</dt>
+                <dt><?= $e($service['contactLabels']['hours'] ?? 'Режим работы') ?></dt>
                 <dd>
                     <?= ucpSiteIcon('lucide:clock') ?>
                     <span><?= $e($contacts['hours']) ?></span>
@@ -53,7 +53,7 @@ $e = 'htmlspecialcharsbx';
         <?php endif; ?>
         <?php if ($contacts['address'] !== ''): ?>
             <div>
-                <dt>Адрес</dt>
+                <dt><?= $e($service['contactLabels']['address'] ?? 'Адрес') ?></dt>
                 <dd>
                     <?= ucpSiteIcon('mdi:map-marker') ?>
                     <address><?= $e($contacts['address']) ?></address>
@@ -61,4 +61,5 @@ $e = 'htmlspecialcharsbx';
             </div>
         <?php endif; ?>
     </dl>
+    <?php if (isset($renderQuestionButton)) { $renderQuestionButton(); } ?>
 </aside>

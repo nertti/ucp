@@ -90,6 +90,7 @@
 
 .service-catalog .services-card {
     position: relative;
+    text-align: left;
     flex-direction: column;
     justify-content: space-between;
     gap: 16px;
@@ -131,7 +132,7 @@
     transition: transform .3s ease;
 }
 .service-catalog .sub-check { font-size: 24px; flex: none; }
-.service-catalog .has-selection > a:not(.--active):not(:hover):not(:focus-visible) { opacity: .5; }
+.service-catalog .has-selection > :is(a, .services-card):not(.--active):not(:hover):not(:focus-visible) { opacity: .5; }
 .service-catalog .services-cards.has-selection > .services-card:not(.--active):is(:hover, :focus-visible) { opacity: .7; }
 @media (any-hover: hover) {
     .service-catalog .services-card:hover .chevron-right { transform: translateX(5px); }

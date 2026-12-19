@@ -4,7 +4,9 @@ if (!defined('B_PROLOG_INCLUDED') || B_PROLOG_INCLUDED !== true) {
     die();
 }
 
+require_once $_SERVER['DOCUMENT_ROOT'] . '/include/services/question.php';
 $e = 'htmlspecialcharsbx';
+$questionButton = UcpServiceQuestion::triggerText();
 $query = $view['queryState'];
 $sectionUrl = static fn(int $id, bool $deselect = false): string => UcpServicesCatalog::sectionUrl($query, $id, $deselect);
 $path = $view['path'];
@@ -19,6 +21,9 @@ $path = $view['path'];
                 <?php endif; ?>
                 <div class="services-cards<?= $path ? ' has-selection' : '' ?>">
                     <?php foreach ($view['levels'][0]['options'] as $id => $name):
+                        if ($name === 'Задать вопрос' && $questionButton !== '') {
+                            continue;
+                        }
                         $section = $catalog->sections[$id];
                         $selected = ($path[0] ?? 0) === $id;
                         $style = '--card-bg:' . $section['color'] . ';--card-fg:' . $section['foreground'];
@@ -51,17 +56,17 @@ $path = $view['path'];
                             </span>
                         </a>
                     <?php endforeach; ?>
-                    <?php if (!in_array('Задать вопрос', $view['levels'][0]['options'], true)): ?>
-                        <a class="services-card" href="/contacts/kontakty/" style="--card-bg:#287BB8">
+                    <?php if ($questionButton !== ''): ?>
+                        <button type="button" class="services-card" data-service-question="0" aria-haspopup="dialog" style="--card-bg:#287BB8">
                             <span class="services-card-top">
                                 <span class="services-card-top-icon"><?= ucpSiteIcon('uix:chat-question') ?></span>
                                 <span class="services-card-check" aria-hidden="true"></span>
                             </span>
                             <span class="services-card-bottom">
-                                <span>Задать вопрос</span>
+                                <span><?= $e($questionButton) ?></span>
                                 <span class="chevron-right"><?= ucpSiteIcon('lucide:chevron-right') ?></span>
                             </span>
-                        </a>
+                        </button>
                     <?php endif; ?>
                 </div>
                 <?php foreach (array_slice($view['levels'], 1) as $index => $level):

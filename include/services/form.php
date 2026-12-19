@@ -53,7 +53,7 @@ final class UcpServiceForm
         $asset->addJs($path . 'form.js');
     }
 
-    public static function load(int $id): ?array
+    public static function findService(int $id): ?array
     {
         $iblockId = self::iblockId('services');
         if ($id < 1 || !$iblockId) {
@@ -63,10 +63,16 @@ final class UcpServiceForm
             'ID' => $id, 'IBLOCK_ID' => $iblockId, 'IBLOCK_LID' => SITE_ID,
             'ACTIVE' => 'Y', 'ACTIVE_DATE' => 'Y', 'CHECK_PERMISSIONS' => 'Y',
         ], false, false, ['ID', 'IBLOCK_ID', 'NAME'])->Fetch();
+        return $service ?: null;
+    }
+
+    public static function load(int $id): ?array
+    {
+        $service = self::findService($id);
         if (!$service) {
             return null;
         }
-        $properties = self::properties($iblockId, $id);
+        $properties = self::properties((int)$service['IBLOCK_ID'], $id);
         $button = self::buttonLabel($properties);
         if ($button === '') {
             return null;
@@ -143,7 +149,7 @@ final class UcpServiceForm
         return $fields;
     }
 
-    public static function settings(array $dictionary, $stored, array $legacy): array
+    public static function settings(array $dictionary, $stored, array $legacy, bool $fixedOrder = true): array
     {
         $config = is_string($stored) && $stored !== '' ? json_decode($stored, true) : null;
         if (in_array('ADDRESS', $legacy, true)) {
@@ -158,10 +164,11 @@ final class UcpServiceForm
                 'required' => is_array($config) ? !empty($row['required']) : in_array($code, ['NAME', 'EMAIL', 'PHONE', 'ENTERPRISE', 'CATEGORY'], true),
                 'label' => $label ?: $field['label'],
                 'customLabel' => $label,
+                'placeholder' => trim((string)($row['placeholder'] ?? '')),
                 'sort' => isset($row['sort']) ? (int)$row['sort'] : $field['sort'],
             ]);
         }
-        $fixed = array_flip(self::FIXED_ORDER);
+        $fixed = $fixedOrder ? array_flip(self::FIXED_ORDER) : [];
         uksort($fields, static function (string $a, string $b) use ($fields, $fixed): int {
             return (($fixed[$a] ?? 3) <=> ($fixed[$b] ?? 3)) ?: ($fields[$a]['sort'] <=> $fields[$b]['sort']);
         });
@@ -213,6 +220,18 @@ final class UcpServiceForm
         $values = [];
         $errors = [];
         foreach ($fields as $code => $field) {
+            if ($field['type'] === 'checkboxes') {
+                $selected = $input[$code] ?? [];
+                if (!is_array($selected) || count($selected) > count($field['options'])
+                    || array_filter($selected, static fn($item) => !is_string($item) || !in_array($item, $field['options'], true))) {
+                    $errors[$code] = 'Выберите варианты из списка.';
+                } elseif ($selected) {
+                    $values[$code] = implode("\n", array_unique($selected));
+                } elseif ($field['required']) {
+                    $errors[$code] = 'Выберите хотя бы один вариант.';
+                }
+                continue;
+            }
             $value = is_string($input[$code] ?? null) ? trim($input[$code]) : '';
             if ($value === '') {
                 if ($field['required'] || isset($input[$code]) && !is_string($input[$code])) {
@@ -224,10 +243,13 @@ final class UcpServiceForm
             if ($field['type'] === 'phone' && is_string($countryCodes[$code] ?? null)) {
                 $phone = self::phone(trim($countryCodes[$code]), $value);
             }
+            if ($field['type'] === 'tel') {
+                $phone = self::fullPhone($value);
+            }
             $valid = match ($field['type']) {
                 'select' => in_array($value, $field['options'], true),
                 'email' => mb_strlen($value) <= 254 && filter_var($value, FILTER_VALIDATE_EMAIL),
-                'phone' => $phone !== '',
+                'phone', 'tel' => $phone !== '',
                 'textarea' => mb_strlen($value) <= 3000,
                 default => mb_strlen($value) <= 300,
             };
@@ -235,7 +257,7 @@ final class UcpServiceForm
                 $errors[$code] = match ($field['type']) {
                     'select' => 'Выберите вариант из списка.',
                     'email' => 'Укажите корректный E-mail.',
-                    'phone' => 'Укажите корректный код страны и номер телефона.',
+                    'phone', 'tel' => 'Укажите корректный код страны и номер телефона.',
                     default => 'Сократите текст.',
                 };
                 continue;
@@ -255,7 +277,22 @@ final class UcpServiceForm
         return strlen($number) >= 4 && $length >= 7 && $length <= 15 ? $countryCode . $number : '';
     }
 
-    private static function iblockId(string $code): int
+    private static function fullPhone(string $value): string
+    {
+        if (!preg_match('/^\+?[\d ().-]{7,30}$/D', $value)) {
+            return '';
+        }
+        $digits = preg_replace('/\D/', '', $value);
+        if (!str_starts_with($value, '+') && strlen($digits) === 9) {
+            return '+375' . $digits;
+        }
+        if (str_starts_with($digits, '375')) {
+            return strlen($digits) === 12 ? '+' . $digits : '';
+        }
+        return str_starts_with($value, '+') && preg_match('/^[1-9]\d{6,14}$/D', $digits) ? '+' . $digits : '';
+    }
+
+    public static function iblockId(string $code): int
     {
         return (int)(CIBlock::GetList([], ['TYPE' => 'services', 'CODE' => $code, 'ACTIVE' => 'Y', 'CHECK_PERMISSIONS' => 'N'])->Fetch()['ID'] ?? 0);
     }
@@ -272,12 +309,12 @@ final class UcpServiceForm
         return $elements;
     }
 
-    private static function choices(array $values): array
+    public static function choices(array $values): array
     {
         return array_values(array_unique(array_filter(array_map('trim', $values), static fn(string $value): bool => $value !== '')));
     }
 
-    private static function recipients(string $value): string
+    public static function recipients(string $value): string
     {
         $emails = preg_split('/[\s;,]+/', trim($value), -1, PREG_SPLIT_NO_EMPTY);
         return implode(', ', array_unique(array_filter($emails, static fn(string $email): bool => (bool)filter_var($email, FILTER_VALIDATE_EMAIL))));
