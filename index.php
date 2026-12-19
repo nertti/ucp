@@ -856,6 +856,8 @@ $APPLICATION->SetTitle("Университет гражданской защит
                                 ? ['=PROPERTY_VIEW_ON_MAIN' => (int)$showOnHome['ID']]
                                 : ['=ID' => -1];
 
+                            \Bitrix\Main\Page\Asset::getInstance()->addCss(SITE_TEMPLATE_PATH . '/dist/css/service-card.css');
+                            UcpServiceForm::addAssets();
                             $APPLICATION->IncludeComponent('bitrix:news.list', 'home_services', [
                                 'IBLOCK_ID' => $servicesIblockId,
                                 'IBLOCK_TYPE' => 'services',
@@ -867,7 +869,7 @@ $APPLICATION->SetTitle("Университет гражданской защит
                                 'FILTER_NAME' => 'homePopularServicesFilter',
                                 'FIELD_CODE' => ['DETAIL_PICTURE', 'DETAIL_TEXT', 'TAGS'],
                                 'PROPERTY_CODE' => ['CONTENT', 'TAGS', 'TAG', 'REQUEST', 'FORM_BUTTON'],
-                                'TEMPLATE_REVISION' => '5',
+                                'TEMPLATE_REVISION' => '4',
                                 'CHECK_DATES' => 'Y',
                                 'CACHE_TYPE' => 'A',
                                 'CACHE_TIME' => '3600',
