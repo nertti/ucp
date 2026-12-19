@@ -352,30 +352,15 @@
     .home-institutes__grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 12px;
+        gap: 10px;
     }
 
     .home-institutes__grid a {
-        display: grid;
-        grid-template-rows: auto 1fr;
         height: 100%;
-        overflow: hidden;
-        border-radius: 12px;
-        background: var(--lightBlue, #eef5fb);
-        color: var(--blueLight, #0c338c);
     }
 
-    .home-institutes__grid img {
-        display: block;
-        width: 100%;
-        aspect-ratio: 4 / 3;
-        object-fit: cover;
-    }
-
-    .home-institutes__grid span {
-        padding: 10px;
-        color: inherit;
-        text-align: left;
+    .home-institutes__grid .home__feed-news-info p {
+        -webkit-line-clamp: unset;
         overflow-wrap: anywhere;
         hyphens: auto;
     }
